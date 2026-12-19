@@ -189,5 +189,88 @@
         "updatedAt": "2026-12-19T13:00:00Z"
       }
     }
+  },
+  "snapshot": {
+    "revision": "8",
+    "asOf": "2026-12-19T13:00:00Z",
+    "resources": [
+      {
+        "id": "20000000-0000-4000-8000-000000000001",
+        "name": "Studio A",
+        "group": "Studios",
+        "zone": "Asia/Singapore",
+        "archived": false,
+        "version": "1",
+        "syncStatus": "READY"
+      }
+    ],
+    "bookings": [
+      {
+        "id": "30000000-0000-4000-8000-000000000001",
+        "resourceId": "20000000-0000-4000-8000-000000000001",
+        "title": "Product photography",
+        "startAt": "2026-12-21T01:00:00Z",
+        "endAt": "2026-12-21T02:00:00Z",
+        "entryZone": "Asia/Singapore",
+        "version": "1",
+        "state": "ACTIVE",
+        "createdBy": "40000000-0000-4000-8000-000000000001",
+        "updatedBy": "40000000-0000-4000-8000-000000000001",
+        "updatedAt": "2026-12-19T13:00:00Z"
+      }
+    ],
+    "externalBlocks": [
+      {
+        "id": "60000000-0000-4000-8000-000000000001",
+        "resourceId": "20000000-0000-4000-8000-000000000001",
+        "startAt": "2026-12-21T03:00:00Z",
+        "endAt": "2026-12-21T04:00:00Z",
+        "source": "GOOGLE_CALENDAR"
+      }
+    ],
+    "collisions": [],
+    "syncStates": [
+      {
+        "resourceId": "20000000-0000-4000-8000-000000000001",
+        "state": "READY",
+        "lastSuccessAt": "2026-12-19T13:00:00Z",
+        "writeAllowed": true,
+        "reason": null
+      }
+    ]
+  },
+  "cancelResponse": {
+    "booking": {
+      "id": "30000000-0000-4000-8000-000000000001",
+      "resourceId": "20000000-0000-4000-8000-000000000001",
+      "title": "Product photography",
+      "startAt": "2026-12-21T01:00:00Z",
+      "endAt": "2026-12-21T02:00:00Z",
+      "entryZone": "Asia/Singapore",
+      "version": "2",
+      "state": "CANCELLED",
+      "createdBy": "40000000-0000-4000-8000-000000000001",
+      "updatedBy": "40000000-0000-4000-8000-000000000001",
+      "updatedAt": "2026-12-19T13:00:00Z"
+    },
+    "revision": "9",
+    "operationId": "50000000-0000-4000-8000-000000000002"
+  },
+  "validationAmbiguous": {
+    "requestId": "synthetic-request-3",
+    "code": "LOCAL_TIME_AMBIGUOUS",
+    "message": "Choose which occurrence of 01:30 you mean.",
+    "details": {
+      "fields": [
+        {
+          "path": "start.offset",
+          "reason": "Repeated local time",
+          "validOffsets": [
+            "-04:00",
+            "-05:00"
+          ]
+        }
+      ]
+    }
   }
 }

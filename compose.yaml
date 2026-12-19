@@ -6,7 +6,7 @@ services:
       POSTGRES_DB: scheduling
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a local password in .env}
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - db:/var/lib/postgresql/data
     healthcheck:
@@ -14,16 +14,26 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  migrate:
+    build: .
+    command: ["sh", "-c", "node scripts/migrate-auth.mjs && node scripts/migrate.mjs"]
+    environment:
+      DATABASE_URL: postgresql://scheduling:${POSTGRES_PASSWORD:?Set a local password in .env}@postgres:5432/scheduling
+      AUTH_SECRET: ${AUTH_SECRET:?Set a local auth secret}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:4173}
+    depends_on:
+      postgres:
+        condition: service_healthy
   app:
     build: .
     environment:
       DATABASE_URL: postgresql://scheduling:${POSTGRES_PASSWORD:?Set a local password in .env}@postgres:5432/scheduling
       AUTH_SECRET: ${AUTH_SECRET:?Set a local auth secret}
-      APP_ORIGIN: http://localhost:4173
-    ports: ["127.0.0.1:4173:4173"]
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:4173}
+    ports: ["127.0.0.1:${APP_PORT:-4173}:4173"]
     depends_on:
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4173/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 10s

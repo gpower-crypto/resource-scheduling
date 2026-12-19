@@ -1,7 +1,13 @@
 name: Integrated scheduling candidate
 on:
   push:
-    branches: [work/v1-application-candidate]
+    branches: [work/v1-application-candidate, main]
+  workflow_dispatch:
+    inputs:
+      performance:
+        description: Repeat the recorded diagnostic benchmark
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -55,9 +61,12 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - id: e2e
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
-        run: |
-          pnpm test:e2e --grep-invert 'virtualized vs full|axe scans login'
-          pnpm test:e2e --grep 'axe scans login'
+        run: pnpm test:e2e --grep-invert 'virtualized vs full|axe scans login'
+      - name: Multi-surface accessibility (fresh server)
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        env:
+          AXE_ONLY: '1'
+        run: pnpm test:e2e --grep 'axe scans login'
       - name: Local image build and database backup restore smoke
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: |
@@ -76,7 +85,7 @@ jobs:
           curl -fsS http://127.0.0.1:4173/health/ready
           curl -fsS http://127.0.0.1:4173/ >/dev/null
       - name: Representative real-API rendering comparison (explicit diagnostic build)
-        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' && inputs.performance == true }}
         env:
           PERF_SEED: '1'
           VITE_PERF_COMPARE: '1'
@@ -84,6 +93,24 @@ jobs:
           node scripts/seed-performance.mjs
           pnpm build:web
           pnpm test:e2e --grep 'virtualized vs full'
+      - name: Fresh Compose lifecycle and worker restart
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          POSTGRES_PASSWORD: disposable_compose_password
+          POSTGRES_PORT: '55433'
+          APP_PORT: '4174'
+          APP_ORIGIN: http://localhost:4174
+        run: |
+          export COMPOSE_PROJECT_NAME=scheduling-ci
+          trap 'docker compose down --volumes' EXIT
+          docker compose up --build -d --wait --wait-timeout 90
+          docker compose run --rm --no-deps -e NODE_ENV=development -e SEED_PASSWORD app node scripts/seed.mjs
+          curl -fsS http://localhost:4174/health/ready
+          node scripts/compose-smoke.mjs
+          docker compose kill worker
+          docker compose up -d worker
+          test "$(docker inspect -f '{{.State.Running}}' "$(docker compose ps -q worker)")" = true
+          node scripts/compose-smoke.mjs
       - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm audit --audit-level moderate
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

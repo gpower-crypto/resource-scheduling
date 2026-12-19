@@ -55,7 +55,9 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - id: e2e
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
-        run: pnpm test:e2e --grep-invert 'virtualized vs full'
+        run: |
+          pnpm test:e2e --grep-invert 'virtualized vs full|axe scans login'
+          pnpm test:e2e --grep 'axe scans login'
       - name: Local image build and database backup restore smoke
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: |
@@ -68,8 +70,13 @@ jobs:
           restored=$(docker exec -e PGPASSWORD=disposable_ci_only "$db" psql -U scheduling -d scheduling_restore -Atc 'SELECT count(*) FROM booking')
           test "$original" = "$restored"
           echo "Restored $restored booking rows using PostgreSQL 16 tools"
+          docker run --rm -d --name scheduling-smoke --network host -e DATABASE_URL -e AUTH_SECRET -e APP_ORIGIN -e HOST=127.0.0.1 scheduling-candidate:ci
+          trap 'docker stop scheduling-smoke >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:4173/health/ready; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:4173/health/ready
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
       - name: Representative real-API rendering comparison (explicit diagnostic build)
-        if: ${{ !cancelled() && steps.e2e.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         env:
           PERF_SEED: '1'
           VITE_PERF_COMPARE: '1'

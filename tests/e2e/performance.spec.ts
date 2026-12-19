@@ -11,7 +11,7 @@ test('API-connected virtualized vs full rendering comparison',async({page,browse
     const t=Date.now();const responsePromise=page.waitForResponse(r=>r.url().includes('/workspaces/'+w+'/schedule?')&&r.status()===200);
     await page.goto(url);const response=await responsePromise;const body=await response.json();expect(body.resources.length).toBe(count);expect(body.bookings.length).toBe(total);
     await expect(page.locator('[data-render-mode="'+mode+'"]')).toBeVisible();await page.locator('[data-grid-focus=true]').waitFor();
-    const readyMs=Date.now()-t;const timing=await page.evaluate(async()=>{const grid=document.querySelector('[role=grid]')!,port=document.querySelector('.timeline-scroll')!;const frames:number[]=[];const start=performance.now();let previous=start;
+    const readyMs=Date.now()-t;const timing=await page.evaluate(async()=>{const grid=document.querySelector('.timeline')!,port=document.querySelector('.timeline-scroll')!;const frames:number[]=[];const start=performance.now();let previous=start;
      for(let i=0;i<12;i++){port.scrollTop=i*66;port.scrollLeft=700+i*24;await new Promise<void>(resolve=>requestAnimationFrame(now=>{frames.push(now-previous);previous=now;resolve();}));}
      return {rows:grid.querySelectorAll('.timeline-row').length,slots:grid.querySelectorAll('.slot').length,domNodes:grid.querySelectorAll('*').length,scrollFramesMs:frames};
     });

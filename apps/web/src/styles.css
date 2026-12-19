@@ -2,3 +2,5 @@
 .occupied-slot{background:repeating-linear-gradient(135deg,#f0f4f5 0 7px,#dce6e8 7px 8px)}.occupied-slot:hover{background:#dce6e8}
 
 .resize-handle{width:12px;min-width:12px}.resize-handle[hidden]{display:none}.booking-title:focus-visible,.resize-handle:focus-visible{outline:3px solid #1d4ed8;outline-offset:-3px}
+
+.grid-layer{position:relative}.booking-overlay-layer{position:absolute;inset:0;pointer-events:none}.booking-overlay-row{position:absolute;left:0;pointer-events:none}.booking-overlay-row .booking-bar:not(.external):not(.pending){pointer-events:auto}.booking-overlay-row .booking-bar.external,.booking-overlay-row .booking-bar.pending{pointer-events:none}

@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "workspaceId": "10000000-0000-4000-8000-000000000001",
+  "resourceId": "20000000-0000-4000-8000-000000000001",
+  "create": {
+    "id": "30000000-0000-4000-8000-000000000001",
+    "resourceId": "20000000-0000-4000-8000-000000000001",
+    "title": "Product photography",
+    "start": {
+      "local": "2026-12-21T09:00",
+      "offset": "+08:00"
+    },
+    "end": {
+      "local": "2026-12-21T10:00",
+      "offset": "+08:00"
+    },
+    "zone": "Asia/Singapore"
+  },
+  "createResponse": {
+    "booking": {
+      "id": "30000000-0000-4000-8000-000000000001",
+      "resourceId": "20000000-0000-4000-8000-000000000001",
+      "title": "Product photography",
+      "startAt": "2026-12-21T01:00:00Z",
+      "endAt": "2026-12-21T02:00:00Z",
+      "entryZone": "Asia/Singapore",
+      "version": "1",
+      "state": "ACTIVE",
+      "createdBy": "40000000-0000-4000-8000-000000000001",
+      "updatedBy": "40000000-0000-4000-8000-000000000001",
+      "updatedAt": "2026-12-19T13:00:00Z"
+    },
+    "revision": "8",
+    "operationId": "50000000-0000-4000-8000-000000000001"
+  },
+  "conflict": {
+    "requestId": "synthetic-request-1",
+    "code": "BOOKING_OVERLAP",
+    "message": "Resource is already booked.",
+    "details": {
+      "resourceId": "20000000-0000-4000-8000-000000000001",
+      "conflicts": [
+        {
+          "bookingId": "30000000-0000-4000-8000-000000000001",
+          "startAt": "2026-12-21T01:00:00Z",
+          "endAt": "2026-12-21T02:00:00Z",
+          "version": "1"
+        }
+      ],
+      "attempted": {
+        "startAt": "2026-12-21T01:30:00Z",
+        "endAt": "2026-12-21T02:30:00Z"
+      }
+    }
+  },
+  "provider": {
+    "fixedParams": {
+      "maxResults": 250,
+      "showDeleted": true,
+      "singleEvents": false,
+      "timeZone": "UTC"
+    },
+    "full": [
+      {
+        "items": [
+          {
+            "id": "busy1",
+            "status": "confirmed",
+            "etag": "synthetic-a",
+            "start": {
+              "dateTime": "2026-12-21T03:00:00Z"
+            },
+            "end": {
+              "dateTime": "2026-12-21T04:00:00Z"
+            }
+          }
+        ],
+        "nextPageToken": "fixture-page-2"
+      },
+      {
+        "items": [
+          {
+            "id": "day1",
+            "status": "confirmed",
+            "start": {
+              "date": "2026-12-22"
+            },
+            "end": {
+              "date": "2026-12-23"
+            }
+          }
+        ],
+        "nextSyncToken": "fixture-sync-1"
+      }
+    ],
+    "incremental": [
+      {
+        "items": [
+          {
+            "id": "busy1",
+            "status": "cancelled"
+          }
+        ],
+        "nextPageToken": "fixture-incremental-2"
+      },
+      {
+        "items": [
+          {
+            "id": "busy2",
+            "status": "tentative",
+            "start": {
+              "dateTime": "2026-12-21T01:30:00Z"
+            },
+            "end": {
+              "dateTime": "2026-12-21T02:30:00Z"
+            }
+          }
+        ],
+        "nextSyncToken": "fixture-sync-2"
+      }
+    ],
+    "invalidToken": {
+      "status": 410,
+      "body": {
+        "error": {
+          "code": 410,
+          "message": "Synthetic token expired"
+        }
+      }
+    },
+    "rebuild": {
+      "items": [
+        {
+          "id": "busy2",
+          "status": "confirmed",
+          "start": {
+            "dateTime": "2026-12-21T01:30:00Z"
+          },
+          "end": {
+            "dateTime": "2026-12-21T02:30:00Z"
+          }
+        }
+      ],
+      "nextSyncToken": "fixture-sync-3"
+    }
+  },
+  "timeCases": [
+    {
+      "zone": "America/New_York",
+      "local": "2026-03-08T02:30",
+      "expected": "LOCAL_TIME_GAP"
+    },
+    {
+      "zone": "America/New_York",
+      "local": "2026-11-01T01:30",
+      "validOffsets": [
+        "-04:00",
+        "-05:00"
+      ],
+      "expectedInstants": [
+        "2026-11-01T05:30:00Z",
+        "2026-11-01T06:30:00Z"
+      ]
+    },
+    {
+      "zone": "Asia/Kolkata",
+      "local": "2026-12-21T00:15",
+      "offset": "+05:30",
+      "expectedInstant": "2026-12-20T18:45:00Z"
+    }
+  ],
+  "versionMismatch": {
+    "requestId": "synthetic-request-2",
+    "code": "VERSION_MISMATCH",
+    "message": "Booking changed since you opened it.",
+    "details": {
+      "current": {
+        "id": "30000000-0000-4000-8000-000000000001",
+        "resourceId": "20000000-0000-4000-8000-000000000001",
+        "title": "Product photography",
+        "startAt": "2026-12-21T02:00:00Z",
+        "endAt": "2026-12-21T03:00:00Z",
+        "entryZone": "Asia/Singapore",
+        "version": "2",
+        "state": "ACTIVE",
+        "createdBy": "40000000-0000-4000-8000-000000000001",
+        "updatedBy": "40000000-0000-4000-8000-000000000001",
+        "updatedAt": "2026-12-19T13:00:00Z"
+      }
+    }
+  }
+}

@@ -13,19 +13,32 @@
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate-auth.mjs && node --env-file-if-exists=.env scripts/migrate.mjs",
     "test:migrations": "node --env-file-if-exists=.env --test tests/migrations.test.mjs",
     "build": "tsc -p tsconfig.build.json",
-    "db:seed": "node --env-file-if-exists=.env scripts/seed.mjs"
+    "db:seed": "node --env-file-if-exists=.env scripts/seed.mjs",
+    "build:web": "vite build --config apps/web/vite.config.ts",
+    "typecheck:web": "tsc --noEmit -p apps/web/tsconfig.json",
+    "start": "node --env-file-if-exists=.env apps/api/src/server.mjs",
+    "test:e2e": "playwright test --config tests/e2e/playwright.config.ts"
   },
   "dependencies": {
     "@js-temporal/polyfill": "0.5.1",
     "pg": "8.16.3",
     "zod": "4.6.7",
     "better-auth": "1.7.31",
-    "fastify": "5.12.10"
+    "fastify": "5.12.10",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@tanstack/react-query": "5.108.9",
+    "@tanstack/react-virtual": "3.15.3"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
     "@types/pg": "8.15.4",
     "typescript": "5.9.3",
-    "vitest": "4.1.12"
+    "vitest": "4.1.12",
+    "vite": "8.4.4",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@playwright/test": "1.66.1",
+    "@axe-core/playwright": "4.14.1"
   }
 }

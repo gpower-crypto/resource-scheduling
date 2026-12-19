@@ -155,4 +155,6 @@ function Timeline(p:TimelineProps){
  {p.pending.filter(x=>x.booking.resourceId===r.id).map(x=>{const b=x.booking,g=clipInterval({startMs:Date.parse(b.startAt),endMs:Date.parse(b.endAt)},p.range,scale);return g&&<div key={x.key} className="booking-bar pending" style={{left:labelWidth+g.left,width:g.width}}>◇ {b.title} · {x.status==='unknown'?'Checking':'Saving'}</div>;})}</div>;})}</div>
  <div ref={ghost} hidden className="drag-ghost"/></div></div>;
 }
-const root=document.getElementById('root');if(root)createRoot(root).render(<QueryClientProvider client={queryClient}><App/></QueryClientProvider>);
+type ProfileEntry={phase:string;actualDuration:number;baseDuration:number;startTime:number;commitTime:number};
+const profileWindow=window as Window&{__schedulingProfile?:ProfileEntry[]};if(import.meta.env.VITE_PERF_COMPARE==='1')profileWindow.__schedulingProfile=[];
+const root=document.getElementById('root');if(root)createRoot(root).render(<QueryClientProvider client={queryClient}>{import.meta.env.VITE_PERF_COMPARE==='1'?<React.Profiler id="Scheduling" onRender={(_id,phase,actualDuration,baseDuration,startTime,commitTime)=>profileWindow.__schedulingProfile?.push({phase,actualDuration,baseDuration,startTime,commitTime})}><App/></React.Profiler>:<App/>}</QueryClientProvider>);

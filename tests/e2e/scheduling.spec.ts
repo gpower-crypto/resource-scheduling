@@ -46,3 +46,17 @@ test('resource creation and synchronization status through authenticated UI',asy
 test('authorization failure clears stale workspace content',async({page})=>{
  await login(page);await page.route('**/schedule?*',r=>r.fulfill({status:404,contentType:'application/problem+json',body:JSON.stringify({requestId:'test',code:'NOT_FOUND',message:'Workspace not found.'})}));await page.getByRole('button',{name:'Next day'}).click();await expect(page.getByRole('heading',{name:'Workspace access changed'})).toBeVisible();await expect(page.getByRole('grid')).toHaveCount(0);
 });
+
+test('pointer creation preview, Escape, and single persisted creation',async({page})=>{
+ await login(page);const time=Date.parse('2026-12-21T02:00:00Z');const resource='20000000-0000-4000-8000-000000000005';const target=page.locator('[data-resource="'+resource+'"][data-instant="'+time+'"]');await expect(target).toBeVisible();await target.scrollIntoViewIfNeeded();const box=await target.boundingBox();if(!box)throw Error('grid slot missing');let posts=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/bookings'))posts++;});
+ const x=box.x+box.width/2,y=box.y+box.height/2;await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+96,y,{steps:10});await expect(page.locator('.drag-ghost')).toBeVisible();expect(posts).toBe(0);await page.keyboard.press('Escape');await page.mouse.up();expect(posts).toBe(0);await expect(page.locator('.drag-ghost')).not.toBeVisible();
+ await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+96,y,{steps:10});await page.mouse.up();const d=page.getByRole('dialog');await expect(d).toBeVisible();await d.getByLabel('Title').fill('Pointer created');await d.getByRole('button',{name:'Save booking'}).click();await expect(page.getByRole('heading',{name:'Pointer created'})).toBeVisible();expect(posts).toBe(1);
+});
+test('axe scans login, editor, inspector, synchronization and mobile agenda',async({page})=>{
+ const scan=async(label:string)=>{const r=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(r.violations.map(x=>({id:x.id,nodes:x.nodes.map(n=>n.target)})),label).toEqual([]);};
+ await page.goto('/');await expect(page.getByLabel('Email')).toBeVisible();await scan('login');await login(page);
+ await page.getByRole('button',{name:'+ New booking',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible();await scan('editor');await page.keyboard.press('Escape');
+ await page.locator('[data-drag=move]').filter({hasText:'Product photography'}).click();await expect(page.getByRole('heading',{name:'Product photography'})).toBeVisible();await scan('inspector');
+ await page.getByRole('button',{name:'Calendar sync'}).click();await expect(page.getByRole('heading',{name:'Calendar synchronization'})).toBeVisible();await scan('sync');
+ await page.getByRole('button',{name:'Schedule',exact:true}).click();await page.setViewportSize({width:320,height:800});await page.getByRole('button',{name:'Agenda',exact:true}).click();await scan('mobile agenda');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

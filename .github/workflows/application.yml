@@ -73,6 +73,31 @@ jobs:
           test -s test-results/e2e.json
           test -s test-results/accessibility.json
           node --input-type=module -e "import {readFileSync} from 'node:fs'; for(const p of ['e2e','accessibility']){const r=JSON.parse(readFileSync('test-results/'+p+'.json','utf8'));console.log(p,JSON.stringify(r.stats));}"
+      - name: Capture authentic portfolio screenshots (isolated synthetic database)
+        if: ${{ !cancelled() && steps.e2e.outcome == 'success' }}
+        env:
+          PORTFOLIO_CAPTURE: '1'
+        run: |
+          db='${{ job.services.postgres.id }}'
+          docker exec -e PGPASSWORD=disposable_ci_only "$db" createdb -U scheduling scheduling_portfolio
+          export DATABASE_URL="${DATABASE_URL%/*}/scheduling_portfolio"
+          pnpm db:migrate
+          pnpm db:seed
+          pnpm start > /tmp/scheduling-portfolio-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:4173/health/ready; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:4173/health/ready
+          node scripts/capture-portfolio.mjs
+          # Only synthetic screenshots are emitted; no database dumps, cookies or environment.
+          for file in test-results/portfolio/*.jpg; do
+            echo "PORTFOLIO_IMAGE_BEGIN $(basename "$file")"
+            base64 -w 120 "$file"
+            echo "PORTFOLIO_IMAGE_END $(basename "$file")"
+          done
+          echo PORTFOLIO_MANIFEST_BEGIN
+          base64 -w 120 test-results/portfolio/manifest.json
+          echo PORTFOLIO_MANIFEST_END
       - name: Local image build and database backup restore smoke
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: |

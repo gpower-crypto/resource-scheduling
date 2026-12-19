@@ -1,4 +1,4 @@
-# Work orders and release acceptance — proposal v1
+# Work orders and release acceptance — v1 design gates
 ## Execution plan
 Each work order becomes issue + draft PR after owner approval; exact base SHA recorded then (design branch is not an implementation baseline). Owner design review approved 2026-12-19 (see architecture approval record); W0 authorized. Independent review remains required before merging consequential contracts or integrated behavior. Contract/migration changes by integration owner only. Work can run concurrently after reviewed W0; independent reviewer for shared contracts, domain invariants and integrated candidate. If unavailable, approval remains pending. No external deployment requirement.
 | Order | Owns / scope | Prereq | Completion and evidence |
@@ -10,7 +10,7 @@ Each work order becomes issue + draft PR after owner approval; exact base SHA re
 | W4 Delivery/quality (release owner) | .github/workflows/**, infra/**, scripts/**, tests/e2e/**, tests/perf/**, evidence/**, docs/runbook.md | W0; tests can develop alongside W1–W3 | Local Compose, deterministic seed, CI lint/type/unit/integration/build/E2E/axe, performance scripts, security and rollback runbook; no paid provisioning. |
 | W5 Integrated verification (integration owner) | cross-module fixes through owners; evidence/, README | reviewed W1–4 candidates | Merge only approved reviewed PRs; run against integrated real API/DB/worker, fresh install, two browser sessions, full walkthrough, failure injection, profiler and a11y. Final evidence manifest exact candidate SHA, independent review status, explicit external deferrals. |
 ## Acceptance table
-All gates are NOT RUN at design stage. Record PASS/FAIL/BLOCKED/DEFERRED with actual commands/output, environment, commit and evidence paths. A failing essential gate prevents release; no unsupported resume claim.
+These are the original approved test oracles, not current pass/fail labels. See [release acceptance](../evidence/release-acceptance.md) for observed results and residual limitations. Record PASS/FAIL/BLOCKED/DEFERRED with actual commands/output, environment, commit and evidence paths. A failing essential gate prevents release; no unsupported resume claim.
 | Gate | Behavior / test oracle | Order / evidence |
 |---|---|---|
 | A01 | Two API clients synchronized at start attempt overlapping same exclusive resource; exactly one 201, one 409, one active row; also direct concurrent SQL constraint test 23P01; repeat 20 times. Different resources both commit. | W1 integration logs + SQL assertions |

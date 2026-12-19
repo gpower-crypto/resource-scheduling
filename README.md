@@ -1,7 +1,7 @@
 # Resource Scheduling
-Resource-booking workspace for professional operators. **Owner-approved v1; unmerged integrated candidate, not externally deployed.**
+Resource-booking workspace for professional operators. **Owner-approved v1; locally verified release candidate, awaiting independent review; not externally deployed.**
 - [Product and design](docs/product.md) · [Architecture](docs/architecture.md) · [API contracts](docs/contracts/v1.md)
-- [Acceptance gates](docs/acceptance.md) · [Delivery and recovery](docs/runbook.md) · [Future hosting configuration](docs/deployment.md) · [Agent authority](AGENTS.md)
+- [Acceptance gates](docs/acceptance.md) · [Release evidence and review handoff](evidence/release-acceptance.md) · [Delivery and recovery](docs/runbook.md) · [Future hosting configuration](docs/deployment.md) · [Agent authority](AGENTS.md)
 
 ## Quick start — Docker Compose (synthetic data only)
 Copy `.env.example` to `.env` and fill a URL-safe local POSTGRES_PASSWORD, a unique AUTH_SECRET (32+ characters) and SEED_PASSWORD (12+ characters). Docker Compose v2 is sufficient; no host Node installation is needed.
@@ -38,4 +38,4 @@ pnpm exec playwright install chromium
 pnpm test:e2e --grep-invert 'virtualized vs full|axe scans login'
 pnpm test:e2e --grep 'axe scans login'
 ```
-The workflow uses actual PostgreSQL and Chromium on standard GitHub-hosted runners. For exact CI status and outstanding gates see PR #11. External account configuration, live Google synchronization and cloud deployment remain deferred. Do not treat this candidate as an independently reviewed release.
+The workflow uses actual PostgreSQL and Chromium on standard GitHub-hosted runners. Functional/local-runtime CI: [run 50506492605](https://github.com/gpower-crypto/resource-scheduling/actions/runs/50506492605) at cc13f46. For exact evidence and outstanding gates see [release acceptance](evidence/release-acceptance.md) and [PR #11](https://github.com/gpower-crypto/resource-scheduling/pull/11). External account configuration, live Google synchronization and cloud deployment remain deferred. Do not treat this candidate as an independently reviewed release.

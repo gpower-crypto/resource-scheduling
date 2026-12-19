@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.12.1",
+  "packageManager": "pnpm@10.24.0",
   "engines": {
     "node": ">=22.16.0 <23"
   },
@@ -11,12 +11,13 @@
     "typecheck": "tsc --noEmit",
     "test:contracts": "vitest run packages/contracts",
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
-    "test:migrations": "node --env-file-if-exists=.env --test tests/migrations.test.mjs"
+    "test:migrations": "node --env-file-if-exists=.env --test tests/migrations.test.mjs",
+    "build": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
     "@js-temporal/polyfill": "0.5.1",
     "pg": "8.16.3",
-    "zod": "4.5.4"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "22.15.32",

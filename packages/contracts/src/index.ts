@@ -3,7 +3,7 @@ import { Temporal } from '@js-temporal/polyfill';
 
 export const uuid = z.string().uuid();
 export const subjectId = z.string().min(1).max(128);
-export const revision = z.string().regex(/^(0|[1-9]\d*)$/).refine(v=>BigInt(v)<=9223372036854775807n);
+export const revision = z.string().regex(/^(0|[1-9]\d*)$/).refine(v=>/^(0|[1-9]\d*)$/.test(v)&&v.length<=19&&BigInt(v)<=9223372036854775807n);
 export const version = revision.refine(v=>v!=='0');
 export const utcInstant = z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/).refine(v=>{
   try { Temporal.Instant.from(v); return true; } catch { return false; }
@@ -18,23 +18,28 @@ export const localTime = z.object({
 }).strict();
 export const bookingFields = z.object({resourceId:uuid,title:z.string().trim().min(1).max(120),start:localTime,end:localTime,zone}).strict();
 export const createBooking = bookingFields.extend({id:uuid}).strict();
+function validOrderedInstants(start:string,end:string):boolean {
+ try { return Temporal.Instant.compare(start,end)<0; } catch { return false; }
+}
 export const booking = z.object({
  id:uuid,resourceId:uuid,title:z.string().min(1).max(120),startAt:utcInstant,endAt:utcInstant,entryZone:zone,
  version,state:z.enum(['ACTIVE','CANCELLED']),createdBy:subjectId,updatedBy:subjectId,updatedAt:utcInstant
-}).strict().refine(b=>Temporal.Instant.compare(b.startAt,b.endAt)<0,{message:'End must follow start'});
+}).strict().refine(b=>validOrderedInstants(b.startAt,b.endAt),{message:'End must follow start'});
 export const mutationResponse = z.object({booking,revision,operationId:uuid}).strict();
 export const role=z.enum(['ADMIN','SCHEDULER','VIEWER']);
 export const syncState=z.enum(['UNMAPPED','RESYNC_REQUIRED','READY','RETRYING','AUTH_REQUIRED','UNSUPPORTED','FAILED']);
 export const resource=z.object({id:uuid,name:z.string().min(1).max(120),group:z.string().min(1).max(120),zone,archived:z.boolean(),version,syncStatus:syncState}).strict();
 export const resourceCreate=z.object({id:uuid,name:z.string().trim().min(1).max(120),group:z.string().trim().min(1).max(120),zone}).strict();
 export const resourcePatch=resourceCreate.omit({id:true}).partial().extend({archived:z.boolean().optional()}).strict().refine(v=>Object.keys(v).length>0);
-export const externalBlock=z.object({id:uuid,resourceId:uuid,startAt:utcInstant,endAt:utcInstant,source:z.literal('GOOGLE_CALENDAR')}).strict().refine(b=>Temporal.Instant.compare(b.startAt,b.endAt)<0);
+export const externalBlock=z.object({id:uuid,resourceId:uuid,startAt:utcInstant,endAt:utcInstant,source:z.literal('GOOGLE_CALENDAR')}).strict().refine(b=>validOrderedInstants(b.startAt,b.endAt));
 export const collision=z.object({bookingId:uuid,externalBlockId:uuid,resourceId:uuid}).strict();
 export const syncSummary=z.object({resourceId:uuid,state:syncState,lastSuccessAt:utcInstant.nullable(),writeAllowed:z.boolean(),reason:z.string().nullable()}).strict();
 export const scheduleSnapshot=z.object({revision,asOf:utcInstant,resources:z.array(resource).max(200),bookings:z.array(booking),externalBlocks:z.array(externalBlock),collisions:z.array(collision),syncStates:z.array(syncSummary)}).strict().refine(v=>v.bookings.length+v.externalBlocks.length<=10000);
 export const scheduleRange=z.object({from:utcInstant,to:utcInstant,resourceIds:z.array(uuid).max(200)}).strict().refine(v=>{
- const span=Temporal.Instant.from(v.to).epochMilliseconds-Temporal.Instant.from(v.from).epochMilliseconds;
- return span>0 && span<=80*3600000 && new Set(v.resourceIds).size===v.resourceIds.length;
+ try {
+  const span=Temporal.Instant.from(v.to).epochMilliseconds-Temporal.Instant.from(v.from).epochMilliseconds;
+  return span>0 && span<=80*3600000 && new Set(v.resourceIds).size===v.resourceIds.length;
+ } catch { return false; }
 });
 export const problemCode=z.enum(['UNAUTHENTICATED','FORBIDDEN','NOT_FOUND','VALIDATION_ERROR','LOCAL_TIME_GAP','LOCAL_TIME_AMBIGUOUS','OFFSET_MISMATCH','BOOKING_OVERLAP','EXTERNAL_BUSY','SYNC_UNAVAILABLE','RESOURCE_ARCHIVED','IDEMPOTENCY_MISMATCH','VERSION_MISMATCH','PRECONDITION_REQUIRED','RANGE_TOO_LARGE','RATE_LIMITED','UNAVAILABLE']);
 export const problem=z.object({requestId:z.string().min(1),code:problemCode,message:z.string().min(1),details:z.record(z.string(),z.unknown()).optional()}).strict();

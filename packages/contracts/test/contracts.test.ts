@@ -1,6 +1,6 @@
 import { describe,expect,it } from 'vitest';
 import {readFileSync} from 'node:fs';
-import { booking,createBooking,mutationResponse,scheduleSnapshot,problem,googleListPage,resolveLocal,resolveBookingInterval,intervalsOverlap } from '../src/index.js';
+import { booking,createBooking,mutationResponse,scheduleSnapshot,problem,googleListPage,resolveLocal,resolveBookingInterval,intervalsOverlap,revision,scheduleRange,externalBlock } from '../src/index.js';
 const f=JSON.parse(readFileSync(new URL('../../../docs/contracts/fixtures.v1.json',import.meta.url),'utf8'));
 describe('versioned representative examples',()=>{
  it('parses canonical fixture messages',()=>{
@@ -12,6 +12,13 @@ describe('versioned representative examples',()=>{
   for(const p of [...f.provider.full,...f.provider.incremental,f.provider.rebuild]) expect(googleListPage.safeParse(p).success).toBe(true);
   expect(googleListPage.safeParse({items:[]}).success).toBe(false);
   expect(googleListPage.safeParse({items:[],nextPageToken:'a',nextSyncToken:'b'}).success).toBe(false);
+ });
+ it('rejects malformed untrusted values without throwing',()=>{
+  expect(revision.safeParse('not-a-number').success).toBe(false);
+  expect(revision.safeParse('99999999999999999999999999999').success).toBe(false);
+  expect(scheduleRange.safeParse({from:'invalid',to:'2026-12-21T03:00:00Z',resourceIds:[]}).success).toBe(false);
+  expect(booking.safeParse({...f.createResponse.booking,startAt:'invalid'}).success).toBe(false);
+  expect(externalBlock.safeParse({...f.snapshot.externalBlocks[0],endAt:'invalid'}).success).toBe(false);
  });
  it('resolves the create fixture to canonical instants',()=>expect(resolveBookingInterval(createBooking.parse(f.create))).toEqual({startAt:f.createResponse.booking.startAt,endAt:f.createResponse.booking.endAt}));
  it('requires a disambiguating offset and rejects gaps',()=>{

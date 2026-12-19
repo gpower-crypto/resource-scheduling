@@ -67,6 +67,12 @@ jobs:
         env:
           AXE_ONLY: '1'
         run: pnpm test:e2e --grep 'axe scans login'
+      - name: Verify functional and accessibility report files
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: |
+          test -s test-results/e2e.json
+          test -s test-results/accessibility.json
+          node --input-type=module -e "import {readFileSync} from 'node:fs'; for(const p of ['e2e','accessibility']){const r=JSON.parse(readFileSync('test-results/'+p+'.json','utf8'));console.log(p,JSON.stringify(r.stats));}"
       - name: Local image build and database backup restore smoke
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: |
@@ -114,9 +120,9 @@ jobs:
       - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm audit --audit-level moderate
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
+        if: ${{ always() && steps.browser.outcome == 'success' }}
         with:
           name: scheduling-browser-evidence
           path: test-results/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 3

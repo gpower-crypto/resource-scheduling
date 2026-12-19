@@ -1,0 +1,2 @@
+# W0 remote checkpoint
+Run: https://github.com/gpower-crypto/resource-scheduling/actions/runs/50501070116 at d88270d7a056f6bff58765e052d4a70bd93f03ca. Generated lockfile recovered from exact runner log base64 (blob c008ff1468bdac27d7c0813d68b98c92e95e8a17). Actual job conclusion: failure. Frozen installation, typecheck, contract tests, package build, migration twice and real PostgreSQL constraint test passed. Authentication and seed still open. Recheck committed lockfile in next run. No merge, independent review pending.

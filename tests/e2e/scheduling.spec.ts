@@ -27,3 +27,22 @@ test('real timeline pointer move and resize persisted through API',async({page})
  const resize=page.locator('[data-drag=resizeEnd][data-id="30000000-0000-4000-8000-000000000001"]');const h=await resize.boundingBox();if(!h)throw Error('resize absent');
  await page.mouse.move(h.x+h.width/2,h.y+h.height/2);await page.mouse.down();await page.mouse.move(h.x+h.width/2+24,h.y+h.height/2,{steps:6});await page.mouse.up();await expect(page.getByText('Confirmed · version 3')).toBeVisible();
 });
+
+test('committed create with lost response survives reload and reconciles receipt',async({page})=>{
+ await login(page);
+ const path='**/api/v1/workspaces/*/bookings';
+ let committedId='',intercepted=0;
+ await page.route(path,async route=>{if(route.request().method()!=='POST'){await route.continue();return;}const r=await route.fetch();expect(r.status()).toBe(201);committedId=(await r.json()).booking.id;intercepted++;await route.abort('failed');});
+ await page.getByRole('button',{name:'+ New booking',exact:true}).click();const d=page.getByRole('dialog');
+ await d.getByLabel('Title').fill('Receipt recovered browser');await d.getByLabel('Resource').selectOption({label:'Studio B'});await d.getByLabel('Start date and time').fill('2026-12-21T18:00');await d.getByLabel('End date and time').fill('2026-12-21T19:00');await d.getByRole('button',{name:'Save booking'}).click();
+ await expect(page.getByText('Checking save outcome.',{exact:false})).toBeVisible();expect(intercepted).toBe(1);
+ await page.unroute(path);page.on('dialog',dialog=>dialog.accept());await page.reload();await expect(page.getByRole('grid',{name:'Resource schedule'})).toBeVisible();await expect(page.getByRole('heading',{name:'Receipt recovered browser'})).toBeVisible({timeout:15000});
+ expect(await page.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith('scheduling-pending:')).length)).toBe(0);
+ const response=await page.request.get('/api/v1/workspaces/10000000-0000-4000-8000-000000000001/bookings/'+committedId);expect(response.ok()).toBe(true);expect((await response.json()).version).toBe('1');
+});
+test('resource creation and synchronization status through authenticated UI',async({page})=>{
+ await login(page);await page.getByRole('button',{name:'Resources',exact:true}).click();const form=page.locator('form.resource-form');await form.getByLabel('Name').fill('Accessibility room');await form.getByLabel('Group').fill('Test group');await form.getByRole('button',{name:'Save resource'}).click();await expect(page.getByText('Accessibility room',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Calendar sync'}).click();await expect(page.getByRole('heading',{name:'Configure inbound calendar mapping'})).toBeVisible();await expect(page.getByRole('button',{name:'Save mapping'})).toBeDisabled();await expect(page.getByText('Not configured · local availability only').first()).toBeVisible();
+});
+test('authorization failure clears stale workspace content',async({page})=>{
+ await login(page);await page.route('**/schedule?*',r=>r.fulfill({status:404,contentType:'application/problem+json',body:JSON.stringify({requestId:'test',code:'NOT_FOUND',message:'Workspace not found.'})}));await page.getByRole('button',{name:'Next day'}).click();await expect(page.getByRole('heading',{name:'Workspace access changed'})).toBeVisible();await expect(page.getByRole('grid')).toHaveCount(0);
+});

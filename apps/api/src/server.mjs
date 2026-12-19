@@ -33,9 +33,10 @@ export async function createServer(){
  route('POST','/resources','ADMIN',async(db,w,a,req)=>({status:201,body:await d.mutateResource(db,w,a,req)}));
  route('PATCH','/resources/:id','ADMIN',(db,w,a,req)=>d.mutateResource(db,w,a,req,req.params.id));
  route('GET','/sync','READ',async(db,w)=>({mappings:await d.mappings(db,w)}));
+ route('GET','/calendar-connections','ADMIN',async(db,w)=>({connections:(await db.query('SELECT id FROM calendar_connection WHERE workspace_id=$1 ORDER BY id',[w])).rows}));
  route('PUT','/resources/:id/calendar','ADMIN',(db,w,a,req)=>d.mapCalendar(db,w,a,req,req.params.id,false));
  route('DELETE','/resources/:id/calendar','ADMIN',(db,w,a,req)=>d.mapCalendar(db,w,a,req,req.params.id,true));
- route('POST','/sync/:id/retry','ADMIN',async(db,w,a,req)=>{const r=await db.query('UPDATE calendar_mapping SET next_attempt_at=now() WHERE workspace_id=$1 AND id=$2',[w,d.id(req.params.id)]);if(!r.rowCount)d.fail(404,'NOT_FOUND','Mapping not found.');return {status:202,body:{state:'QUEUED',runRequested:true}};});
+ route('POST','/sync/:id/retry','ADMIN',async(db,w,a,req)=>{const r=await db.query('UPDATE calendar_mapping SET next_attempt_at=now(),state=CASE WHEN state='AUTH_REQUIRED' THEN 'RESYNC_REQUIRED' ELSE state END WHERE workspace_id=$1 AND id=$2',[w,d.id(req.params.id)]);if(!r.rowCount)d.fail(404,'NOT_FOUND','Mapping not found.');await d.nextRevision(db,w);return {status:202,body:{state:'QUEUED',runRequested:true}};});
  app.get('/health/live',async()=>({status:'ok'}));app.get('/health/ready',async()=>{await pool.query('SELECT 1');return {status:'ok'};});
  app.get('/*',async(req,reply)=>{if(req.url.startsWith('/api/')||req.url.startsWith('/health/'))return reply.code(404).send();const root=resolve('dist-web'),path=req.url.split('?')[0];const file=path.startsWith('/assets/')?resolve(root,'.'+path):resolve(root,'index.html');if(!file.startsWith(root+'/'))return reply.code(404).send();try{const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml'}[extname(file)]??'application/octet-stream';return reply.type(mime).send(await readFile(file));}catch{return reply.code(404).send();}});
  return app;

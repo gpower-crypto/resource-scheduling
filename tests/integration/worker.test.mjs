@@ -18,5 +18,7 @@ test('HTTP fixture + PostgreSQL durable full/incremental/410 and unsupported sta
  await due();responses=[ok({items:[busy],nextPageToken:'p'}),{status:500,body:{}}];assert.equal((await runOnce(pool,opts)).state,'FAILED');assert.deepEqual(await events(),[]);assert.equal((await state()).sync_token,null);
  await due();responses=[ok({items:[{...busy,recurrence:['RRULE:FREQ=WEEKLY']}],nextSyncToken:'t3'})];assert.equal((await runOnce(pool,opts)).state,'PUBLISHED');assert.equal((await state()).state,'UNSUPPORTED');
  await due();responses=[ok({items:[{id:'busy',status:'cancelled'}],nextSyncToken:'t4'})];assert.equal((await runOnce(pool,opts)).state,'PUBLISHED');assert.equal((await state()).state,'READY');
+ await due();responses=[{status:429,body:{}}];assert.equal((await runOnce(pool,opts)).reason,'RETRYABLE');assert.equal((await state()).state,'RETRYING');assert.equal((await state()).sync_token,'t4');
+ await due();responses=[{status:401,body:{}},{status:401,body:{}}];assert.equal((await runOnce(pool,opts)).reason,'AUTH_REQUIRED');assert.deepEqual(await state(),{state:'AUTH_REQUIRED',sync_token:null});assert.deepEqual(await events(),[]);
  }finally{await pool.query('DELETE FROM calendar_mapping WHERE workspace_id=$1 AND id=$2',[W,mapping]);await pool.query('DELETE FROM calendar_connection WHERE workspace_id=$1 AND id=$2',[W,connection]);await pool.end();await new Promise(r=>server.close(r));}
 });

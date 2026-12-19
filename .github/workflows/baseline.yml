@@ -23,6 +23,9 @@ jobs:
           --health-cmd "pg_isready -U scheduling -d scheduling_test"
           --health-interval 2s --health-timeout 3s --health-retries 20
     env:
+      AUTH_SECRET: disposable-test-only-secret-32-characters-minimum
+      APP_ORIGIN: http://127.0.0.1:4173
+      SEED_PASSWORD: disposable-test-password
       DATABASE_URL: postgresql://scheduling:disposable_ci_only@127.0.0.1:55432/scheduling_test
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -46,6 +49,7 @@ jobs:
       - run: pnpm build
       - run: pnpm db:migrate && pnpm db:migrate
       - run: pnpm test:migrations
+      - run: pnpm db:seed && pnpm db:seed
       - run: pnpm audit --audit-level moderate
       - name: Check frozen lockfile
         run: git diff --exit-code -- pnpm-lock.yaml

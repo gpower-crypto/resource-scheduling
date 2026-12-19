@@ -1,0 +1,78 @@
+{
+  "commit": "9b25ff2949d5424561911e7e2940fa6cb19bc12f",
+  "run": "50512952453",
+  "browser": "161.0.8219.4",
+  "source": "Actual Chromium screenshots of built React app, real Fastify API and PostgreSQL; synthetic bookings created through authenticated API; no mocked responses.",
+  "files": [
+    {
+      "file": "01-schedule.jpg",
+      "description": "Day timeline populated through authenticated booking API",
+      "sha256": "6c788997f00560ae0a5925889bdafd6bac5cf92307050f105ef0b51a6a9c7328",
+      "bytes": 97832,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "02-inspector.jpg",
+      "description": "Selected booking, interval, version and audit history",
+      "sha256": "458bed0bc3ddc940a0619d424822c1fc76524201e8d4d1be0a6697b46fa555ef",
+      "bytes": 114993,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "03-editor.jpg",
+      "description": "Keyboard-operable move editor with date, resource and timezone fields",
+      "sha256": "412c2da01a2637b2a55bdc9b1bb0073097dff4c241db8c20dd48bbf10cff007d",
+      "bytes": 95830,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "04-conflict.jpg",
+      "description": "Actual 409 response from a second authenticated session; rejected draft retained",
+      "sha256": "d69c9969709149dfd70475186d748bb342f4136b98db89425c8df25d79f6bb86",
+      "bytes": 96154,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "05-sync.jpg",
+      "description": "Calendar status and admin configuration; no live account connected",
+      "sha256": "2853b76318f8d5ae7ddfc58c5e2669b5c7199ce766fbe3dc7e2763e5ec710410",
+      "bytes": 99962,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "06-resources.jpg",
+      "description": "Administrator resource management",
+      "sha256": "f4ef96c22c52d9878cbd83d5ff903d13927d10e664cd7582b5e7cdf52ddf74ff",
+      "bytes": 72301,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "file": "07-mobile.jpg",
+      "description": "Responsive agenda with real seeded bookings",
+      "sha256": "e28eaae899a318558198e4a6de4d0040e88a6cb0764b1c26f7d725c0a71abc7b",
+      "bytes": 149316,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  ]
+}

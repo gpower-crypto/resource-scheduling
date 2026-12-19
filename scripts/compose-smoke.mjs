@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+const origin=process.env.APP_ORIGIN??'http://localhost:4173';
+if(!process.env.SEED_PASSWORD||!['localhost','127.0.0.1'].includes(new URL(origin).hostname))throw Error('Local seeded smoke only');
+const login=await fetch(origin+'/api/auth/sign-in/email',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({email:'seed-admin@example.invalid',password:process.env.SEED_PASSWORD})});
+assert.equal(login.status,200,await login.clone().text());
+const cookie=login.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');
+const me=await fetch(origin+'/api/v1/me',{headers:{cookie}});assert.equal(me.status,200);
+const user=await me.json();assert.equal(user.user.id,'seed-admin');
+const schedule=await fetch(origin+'/api/v1/workspaces/'+user.workspaces[0].id+'/schedule?from=2026-12-21T00:00:00Z&to=2026-12-22T00:00:00Z',{headers:{cookie}});
+assert.equal(schedule.status,200);const snapshot=await schedule.json();assert.equal(snapshot.resources.length,5);assert(snapshot.bookings.some(b=>b.title==='Product photography'));console.log('Compose authenticated seed, schedule and database readiness verified');

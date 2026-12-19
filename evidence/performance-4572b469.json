@@ -1,0 +1,292 @@
+{
+  "run": 50504181060,
+  "commit": "4572b469fe79e81e6dddaf7f1259390e1a2bf420",
+  "job": 155833884023,
+  "source": "GitHub Actions job log; warmup trial 0 excluded from medians. Full navigation, not warm in-app navigation; scroll-frame samples, not drag frames. Raw complete artifact available on run.",
+  "samples": [
+    {
+      "kind": "trial",
+      "count": 100,
+      "mode": "virtual",
+      "trial": 0,
+      "readyMs": 728,
+      "apiTiming": 94.80000000001746,
+      "rows": 18,
+      "domNodes": 4644
+    },
+    {
+      "kind": "trial",
+      "count": 100,
+      "mode": "virtual",
+      "trial": 1,
+      "readyMs": 650,
+      "apiTiming": 52.10000000000582,
+      "rows": 18,
+      "domNodes": 4644
+    },
+    {
+      "kind": "trial",
+      "count": 100,
+      "mode": "virtual",
+      "trial": 2,
+      "readyMs": 988,
+      "apiTiming": 98,
+      "rows": 18,
+      "domNodes": 4644
+    },
+    {
+      "kind": "trial",
+      "count": 100,
+      "mode": "virtual",
+      "trial": 3,
+      "readyMs": 952,
+      "apiTiming": 89.29999999998836,
+      "rows": 18,
+      "domNodes": 4644
+    },
+    {
+      "kind": "trial",
+      "count": 100,
+      "mode": "virtual",
+      "trial": 4,
+      "readyMs": 1226,
+      "apiTiming": 137.10000000000582,
+      "rows": 18,
+      "domNodes": 4644
+    },
+    {
+      "kind": "trial",
+      "count": 100,
+      "mode": "virtual",
+      "trial": 5,
+      "readyMs": 927,
+      "apiTiming": 79.80000000001746,
+      "rows": 18,
+      "domNodes": 4644
+    },
+    {
+      "kind": "trial",
+      "count": 100,
+      "mode": "full",
+      "trial": 0,
+      "readyMs": 3589,
+      "apiTiming": 94.90000000002328,
+      "rows": 100,
+      "domNodes": 47665
+    },
+    {
+      "kind": "trial",
+      "count": 100,
+      "mode": "full",
+      "trial": 1,
+      "readyMs": 2872,
+      "apiTiming": 62.09999999997672,
+      "rows": 100,
+      "domNodes": 47665
+    },
+    {
+      "kind": "trial",
+      "count": 100,
+      "mode": "full",
+      "trial": 2,
+      "readyMs": 3051,
+      "apiTiming": 75.89999999999418,
+      "rows": 100,
+      "domNodes": 47665
+    },
+    {
+      "kind": "trial",
+      "count": 100,
+      "mode": "full",
+      "trial": 3,
+      "readyMs": 3320,
+      "apiTiming": 47.5,
+      "rows": 100,
+      "domNodes": 47665
+    },
+    {
+      "kind": "trial",
+      "count": 100,
+      "mode": "full",
+      "trial": 4,
+      "readyMs": 2520,
+      "apiTiming": 62.39999999999418,
+      "rows": 100,
+      "domNodes": 47665
+    },
+    {
+      "kind": "trial",
+      "count": 100,
+      "mode": "full",
+      "trial": 5,
+      "readyMs": 2716,
+      "apiTiming": 51.5,
+      "rows": 100,
+      "domNodes": 47665
+    },
+    {
+      "kind": "trial",
+      "count": 200,
+      "mode": "virtual",
+      "trial": 0,
+      "readyMs": 1388,
+      "apiTiming": 116.60000000000582,
+      "rows": 18,
+      "domNodes": 5724
+    },
+    {
+      "kind": "trial",
+      "count": 200,
+      "mode": "virtual",
+      "trial": 1,
+      "readyMs": 1121,
+      "apiTiming": 88.60000000000582,
+      "rows": 18,
+      "domNodes": 5724
+    },
+    {
+      "kind": "trial",
+      "count": 200,
+      "mode": "virtual",
+      "trial": 2,
+      "readyMs": 1068,
+      "apiTiming": 123.90000000002328,
+      "rows": 18,
+      "domNodes": 5724
+    },
+    {
+      "kind": "trial",
+      "count": 200,
+      "mode": "virtual",
+      "trial": 3,
+      "readyMs": 1025,
+      "apiTiming": 88.89999999999418,
+      "rows": 18,
+      "domNodes": 5724
+    },
+    {
+      "kind": "trial",
+      "count": 200,
+      "mode": "virtual",
+      "trial": 4,
+      "readyMs": 1008,
+      "apiTiming": 100.69999999998254,
+      "rows": 18,
+      "domNodes": 5724
+    },
+    {
+      "kind": "trial",
+      "count": 200,
+      "mode": "virtual",
+      "trial": 5,
+      "readyMs": 1227,
+      "apiTiming": 127.10000000000582,
+      "rows": 18,
+      "domNodes": 5724
+    },
+    {
+      "kind": "trial",
+      "count": 200,
+      "mode": "full",
+      "trial": 0,
+      "readyMs": 5817,
+      "apiTiming": 93.10000000000582,
+      "rows": 200,
+      "domNodes": 106965
+    },
+    {
+      "kind": "trial",
+      "count": 200,
+      "mode": "full",
+      "trial": 1,
+      "readyMs": 6693,
+      "apiTiming": 102.89999999999418,
+      "rows": 200,
+      "domNodes": 106965
+    },
+    {
+      "kind": "trial",
+      "count": 200,
+      "mode": "full",
+      "trial": 2,
+      "readyMs": 6212,
+      "apiTiming": 122.20000000001164,
+      "rows": 200,
+      "domNodes": 106965
+    },
+    {
+      "kind": "trial",
+      "count": 200,
+      "mode": "full",
+      "trial": 3,
+      "readyMs": 6966,
+      "apiTiming": 119.10000000000582,
+      "rows": 200,
+      "domNodes": 106965
+    },
+    {
+      "kind": "trial",
+      "count": 200,
+      "mode": "full",
+      "trial": 4,
+      "readyMs": 6706,
+      "apiTiming": 184.39999999999418,
+      "rows": 200,
+      "domNodes": 106965
+    },
+    {
+      "kind": "trial",
+      "count": 200,
+      "mode": "full",
+      "trial": 5,
+      "readyMs": 7286,
+      "apiTiming": 197.70000000001164,
+      "rows": 200,
+      "domNodes": 106965
+    },
+    {
+      "kind": "summary",
+      "count": 100,
+      "mode": "virtual",
+      "medianReadyMs": 952,
+      "medianDomNodes": 4644,
+      "medianRows": 18,
+      "medianApiMs": 89.29999999998836,
+      "p95ApiMs": 137.10000000000582,
+      "p95ScrollFrameMs": 83.29999999999995
+    },
+    {
+      "kind": "summary",
+      "count": 100,
+      "mode": "full",
+      "medianReadyMs": 2872,
+      "medianDomNodes": 47665,
+      "medianRows": 100,
+      "medianApiMs": 62.09999999997672,
+      "p95ApiMs": 75.89999999999418,
+      "p95ScrollFrameMs": 200.10000000000036
+    },
+    {
+      "kind": "summary",
+      "count": 200,
+      "mode": "virtual",
+      "medianReadyMs": 1068,
+      "medianDomNodes": 5724,
+      "medianRows": 18,
+      "medianApiMs": 100.69999999998254,
+      "p95ApiMs": 127.10000000000582,
+      "p95ScrollFrameMs": 50
+    },
+    {
+      "kind": "summary",
+      "count": 200,
+      "mode": "full",
+      "medianReadyMs": 6706,
+      "medianDomNodes": 106965,
+      "medianRows": 200,
+      "medianApiMs": 122.20000000001164,
+      "p95ApiMs": 197.70000000001164,
+      "p95ScrollFrameMs": 533.3000000000011
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Standalone pointer controller fixture</title>
+<style>body{font:16px system-ui;margin:20px}#port{width:600px;height:220px;overflow:auto;position:relative;border:1px solid #888}#surface{width:1600px;height:700px;position:relative;user-select:none;background:repeating-linear-gradient(90deg,#fff 0 59px,#ddd 59px 60px)}#booking{position:absolute;left:80px;top:50px;width:180px;height:50px;display:flex;background:#cde8e4;align-items:center}button{font:inherit;touch-action:none}#move{flex:1;height:100%;border:0;background:transparent;cursor:grab}#resize{width:28px;height:100%;cursor:ew-resize}button:focus-visible{outline:3px solid blue}</style>
+<h1>Pointer controller isolated fixture</h1><div id="port"><div id="surface"><div id="booking"><button id="move">Move booking</button><button id="resize" aria-label="Resize booking end">↔</button></div></div></div><p id="status" role="status"></p>
+<script type="module">
+import {installPointerController} from '../../apps/web/src/schedule/core/pointer-controller.mjs';
+const surface=document.querySelector('#surface'),port=document.querySelector('#port'),status=document.querySelector('#status');
+window.events=[];window.ready=true;
+surface.addEventListener('click',e=>{if(e.target.closest('button'))events.push(['click',e.target.id]);});
+window.dispose=installPointerController(surface,port,{
+ start(e){const button=e.target.closest('button');if(!button)return null;return {kind:button.id,focusTarget:button};},
+ activate(c){events.push(['activate',c.kind]);},
+ preview(c,p){const value={allowed:p.y>=0&&p.y<400&&p.x<1000,x:p.x,y:p.y,scrollLeft:p.scrollLeft,scrollTop:p.scrollTop};events.push(['preview',c.kind,value]);status.textContent=value.allowed?'Preview':'Unavailable';return value;},
+ finish(c,reason){events.push(['finish',c.kind,reason]);status.textContent=reason;},
+ commit(c,p){events.push(['commit',c.kind,p]);}
+});
+</script></html>

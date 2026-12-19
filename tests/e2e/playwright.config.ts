@@ -1,0 +1,4 @@
+import {defineConfig} from '@playwright/test';
+import {fileURLToPath} from 'node:url';
+const results=(path:string)=>fileURLToPath(new URL('../../test-results/'+path,import.meta.url));
+export default defineConfig({testDir:'.',testMatch:'*.spec.ts',outputDir:results(process.env.PERF_SEED==='1'?'performance-artifacts':process.env.AXE_ONLY==='1'?'accessibility-artifacts':'functional-artifacts'),workers:1,fullyParallel:false,timeout:30000,use:{baseURL:'http://127.0.0.1:4173',browserName:'chromium',viewport:{width:1440,height:900},trace:'retain-on-failure',screenshot:'only-on-failure'},webServer:{command:'pnpm start',cwd:new URL('../../',import.meta.url).pathname,url:'http://127.0.0.1:4173/health/ready',timeout:30000,reuseExistingServer:false},reporter:[['list'],['json',{outputFile:results(process.env.PERF_SEED==='1'?'performance-playwright.json':process.env.AXE_ONLY==='1'?'accessibility.json':'e2e.json')}]]});

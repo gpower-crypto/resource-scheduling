@@ -1,0 +1,13 @@
+# Publication review — pending owner authorization
+Current repository remains private; no visibility change, merge, history rewrite or external deployment authorized. This review covers source, configuration and tracked assets; it is not a security certification.
+
+## Reviewed observations
+- The local seed accounts are fictional `example.invalid` addresses. The seed password is supplied by environment, not committed as a real user password. CI credentials are explicitly disposable for isolated runner databases; do not reuse them outside CI.
+- .env.example has empty secret fields; actual .env files, build/test artifacts, logs, database dumps and private-key file extensions are ignored. Production calendar credentials are read from environment and encrypted token storage. Do not publish real secrets or database dumps.
+- The portfolio screenshot harness uses only synthetic data created through the API. No account connected, no user personal data intended.
+- The earlier design source ledger contained private ChatGPT Library document locators (not credential tokens); they were removed from the final tracked design document. The **existing Git history and predecessor branches still contain them**, as well as internal planning notes and references to other private project work. A public repository exposes history, PRs/issues and potentially Actions logs/artifacts, not only the current README. Owner must explicitly decide how to sanitize or retain those materials before any visibility change; no destructive history rewrite was done.
+- Intermediate design sketches, workstream checks and failure evidence are development history, not product screenshots. Keep the portfolio front door concise; archived checkpoints have value for engineering traceability, but inspect visibility of internal material before publishing.
+- No license selected by the owner; do not imply open-source licensing without a decision.
+
+## Conditions before making public
+Review all refs and history for secrets/PII/private research locators, Actions logs/artifacts, issues/PR discussions, contributors/commit metadata, repo settings and installed integrations. Revoke any real credential found before publication, then choose authorized history sanitization or a separate clean reviewed publication snapshot if required. Do not merely delete a file at HEAD and assume its old content is gone. Independent review and authorized merge remain separate conditions. Automated CI audit is not penetration testing; external proxy/session/TLS/rate-limit verification and live OAuth are deferred. Review any actual cloud deployment separately.

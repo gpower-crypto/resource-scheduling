@@ -1,0 +1,152 @@
+name: Integrated scheduling candidate
+on:
+  push:
+    branches: [work/v1-application-candidate, main]
+  workflow_dispatch:
+    inputs:
+      performance:
+        description: Repeat the recorded diagnostic benchmark
+        type: boolean
+        default: false
+      portfolio:
+        description: Regenerate the synthetic screenshot capture (does not commit assets)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: scheduling-candidate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: scheduling_test
+          POSTGRES_USER: scheduling
+          POSTGRES_PASSWORD: disposable_ci_only
+        ports: [55432:5432]
+        options: >-
+          --health-cmd "pg_isready -U scheduling -d scheduling_test"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://scheduling:disposable_ci_only@127.0.0.1:55432/scheduling_test
+      AUTH_SECRET: disposable-test-only-secret-32-characters-minimum
+      APP_ORIGIN: http://127.0.0.1:4173
+      SEED_PASSWORD: disposable-test-password
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .node-version
+      - run: npm install --global pnpm@10.24.0
+      - name: Verify committed screenshots, relative links and redacted publication scan
+        run: node scripts/check-portfolio.mjs
+      - run: test -f pnpm-lock.yaml
+      - id: install
+        run: pnpm install --frozen-lockfile
+      - run: pnpm lint && pnpm typecheck && pnpm typecheck:web
+      - id: build
+        run: pnpm build && pnpm build:web
+      - run: pnpm test:contracts
+      - run: pnpm test:component
+      - run: node apps/web/src/schedule/core/interaction.check.mjs && node apps/worker/src/provider/google.check.mjs
+      - id: db
+        run: pnpm db:migrate && pnpm db:migrate && pnpm db:seed
+      - run: pnpm test:migrations
+      - run: node --test tests/integration/api.test.mjs
+      - if: ${{ !cancelled() && steps.db.outcome == 'success' }}
+        run: node --test tests/integration/worker.test.mjs
+      - id: browser
+        if: ${{ !cancelled() && steps.db.outcome == 'success' && steps.build.outcome == 'success' }}
+        run: pnpm exec playwright install --with-deps chromium
+      - id: e2e
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: pnpm test:e2e --grep-invert 'virtualized vs full|axe scans login'
+      - name: Multi-surface accessibility (fresh server)
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        env:
+          AXE_ONLY: '1'
+        run: pnpm test:e2e --grep 'axe scans login'
+      - name: Verify functional and accessibility report files
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: |
+          test -s test-results/e2e.json
+          test -s test-results/accessibility.json
+          node --input-type=module -e "import {readFileSync} from 'node:fs'; for(const p of ['e2e','accessibility']){const r=JSON.parse(readFileSync('test-results/'+p+'.json','utf8'));console.log(p,JSON.stringify(r.stats));}"
+      - name: Capture authentic portfolio screenshots (isolated synthetic database)
+        if: ${{ !cancelled() && steps.e2e.outcome == 'success' && inputs.portfolio == true }}
+        env:
+          PORTFOLIO_CAPTURE: '1'
+        run: |
+          db='${{ job.services.postgres.id }}'
+          docker exec -e PGPASSWORD=disposable_ci_only "$db" createdb -U scheduling scheduling_portfolio
+          export DATABASE_URL="${DATABASE_URL%/*}/scheduling_portfolio"
+          pnpm db:migrate
+          pnpm db:seed
+          pnpm start > /tmp/scheduling-portfolio-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:4173/health/ready; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:4173/health/ready
+          node scripts/capture-portfolio.mjs
+          # The synthetic capture is uploaded with test-results; no automatic commit.
+      - name: Local image build and database backup restore smoke
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: |
+          docker build -t scheduling-candidate:ci .
+          db='${{ job.services.postgres.id }}'
+          docker exec -e PGPASSWORD=disposable_ci_only "$db" pg_dump -U scheduling -d scheduling_test -Fc -f /tmp/scheduling.dump
+          docker exec -e PGPASSWORD=disposable_ci_only "$db" createdb -U scheduling scheduling_restore
+          docker exec -e PGPASSWORD=disposable_ci_only "$db" pg_restore -U scheduling -d scheduling_restore --exit-on-error /tmp/scheduling.dump
+          original=$(docker exec -e PGPASSWORD=disposable_ci_only "$db" psql -U scheduling -d scheduling_test -Atc 'SELECT count(*) FROM booking')
+          restored=$(docker exec -e PGPASSWORD=disposable_ci_only "$db" psql -U scheduling -d scheduling_restore -Atc 'SELECT count(*) FROM booking')
+          test "$original" = "$restored"
+          echo "Restored $restored booking rows using PostgreSQL 16 tools"
+          docker run --rm -d --name scheduling-smoke --network host -e DATABASE_URL -e AUTH_SECRET -e APP_ORIGIN -e HOST=127.0.0.1 scheduling-candidate:ci
+          trap 'docker stop scheduling-smoke >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:4173/health/ready; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:4173/health/ready
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+      - name: Representative real-API rendering comparison (explicit diagnostic build)
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' && inputs.performance == true }}
+        env:
+          PERF_SEED: '1'
+          VITE_PERF_COMPARE: '1'
+        run: |
+          node scripts/seed-performance.mjs
+          pnpm build:web
+          pnpm test:e2e --grep 'virtualized vs full'
+      - name: Fresh Compose lifecycle and worker restart
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          POSTGRES_PASSWORD: disposable_compose_password
+          POSTGRES_PORT: '55433'
+          APP_PORT: '4174'
+          APP_ORIGIN: http://localhost:4174
+        run: |
+          export COMPOSE_PROJECT_NAME=scheduling-ci
+          trap 'docker compose down --volumes' EXIT
+          docker compose up --build -d --wait --wait-timeout 90
+          docker compose run --rm --no-deps -e NODE_ENV=development -e SEED_PASSWORD app node scripts/seed.mjs
+          curl -fsS http://localhost:4174/health/ready
+          node scripts/compose-smoke.mjs
+          docker compose kill worker
+          docker compose up -d worker
+          test "$(docker inspect -f '{{.State.Running}}' "$(docker compose ps -q worker)")" = true
+          node scripts/compose-smoke.mjs
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm audit --audit-level moderate
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ always() && steps.browser.outcome == 'success' }}
+        with:
+          name: scheduling-browser-evidence
+          path: test-results/
+          if-no-files-found: error
+          retention-days: 3

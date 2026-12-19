@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+*.log
+*.dump
+dist-web/\n*.pem\n*.key\n*.p12\n*.pfx\n*.sqlite\n*.sqlite3\n

@@ -1,0 +1,2 @@
+# Audit remediation
+Run 50501070116 failed audit with 3 critical and 3 moderate Vitest/Tinypool advisories; migrate/typecheck/contract tests passed. Upgrade to CommerceOS's verified Node 24.24.0, Vitest 4.1.12 and TypeScript 5.9.3. Better Auth 1.7.31 and Fastify 5.12.10 selected as current patched candidates; CI audit remains mandatory. Regenerate lock from new manifest. Auth schema uses pinned library's programmatic migration, then membership FK, and local-only seed with library password hashing. Check auth login in app verification. No independent approval or merge.

@@ -26,3 +26,5 @@ export function evaluateAvailability(candidate:Candidate,resource:ResourceAvaila
 export function nextFreeSlot<T extends Candidate>(candidate:T,resource:ResourceAvailability,intervals:Busy[],window:Interval,exceptId?:string):T|null;
 export function navigateGrid(current:{resourceId:string;instant:number},command:string,rows:string[],ticks:number[]):{resourceId:string;instant:number}|null;
 export function focusFallback(target:{resourceId:string;instant:number;previousRowIndex?:number},visibleRows:string[],ticks:number[]):{resourceId:string;instant:number}|null;
+
+export function availabilityIntervals(snapshot:Snapshot,operations:Operation[]):(Busy & {provisional:boolean})[];

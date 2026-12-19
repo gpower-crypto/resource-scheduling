@@ -147,3 +147,21 @@ export function focusFallback(target,visibleRows,ticks){
  for(const t of ticks)if(Math.abs(t-target.instant)<Math.abs(instant-target.instant))instant=t;
  return {resourceId:row,instant};
 }
+
+export function availabilityIntervals(snapshot,operations){
+  // Rendering may mask an original bar during a drag. Availability must not.
+  // Only a confirmed receipt can release the old interval before a refetch.
+  const base = new Map(snapshot.bookings.map(b=>[b.id,b]));
+  const provisional=[];
+  for(const op of operations){
+    if(op.status==='acknowledged'){
+      if(BigInt(snapshot.revision)>=BigInt(op.receiptRevision))continue;
+      base.delete(op.bookingId);
+      if(op.canonical?.state==='ACTIVE')base.set(op.bookingId,op.canonical);
+    }else if(op.kind!=='cancel'&&op.proposal?.state==='ACTIVE'){
+      provisional.push(op.proposal);
+    }
+  }
+  const asInterval=(b,p)=>({id:b.id,resourceId:b.resourceId,startMs:Date.parse(b.startAt),endMs:Date.parse(b.endAt),provisional:p});
+  return [...[...base.values()].filter(b=>b.state==='ACTIVE').map(b=>asInterval(b,false)),...provisional.map(b=>asInterval(b,true))];
+}

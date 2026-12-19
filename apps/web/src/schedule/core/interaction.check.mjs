@@ -31,3 +31,23 @@ function runInteractionChecks(){
 const passed=runInteractionChecks();
 for(const name of passed) console.log('PASS '+name);
 console.log(passed.length+' interaction core assertions passed');
+
+import {availabilityIntervals} from './interaction.mjs';
+function checkAvailabilityProjection(){
+  const b=(id,resourceId,startAt,endAt)=>({id,resourceId,startAt,endAt,state:'ACTIVE'});
+  const a=b('a','r','2026-12-21T01:00:00Z','2026-12-21T02:00:00Z');
+  const moved=b('a','s','2026-12-21T02:00:00Z','2026-12-21T03:00:00Z');
+  const snapshot={revision:'8',bookings:[a]};
+  const pending={bookingId:'a',kind:'edit',status:'unknown',proposal:moved};
+  const p=availabilityIntervals(snapshot,[pending]);
+  if(p.length!==2||p[0].resourceId!=='r'||p[1].resourceId!=='s'||!p[1].provisional)throw Error('Pending move must retain original occupancy');
+  const ack={...pending,status:'acknowledged',receiptRevision:'9',canonical:moved};
+  const q=availabilityIntervals(snapshot,[ack]);
+  if(q.length!==1||q[0].resourceId!=='s'||q[0].provisional)throw Error('Ack move must replace occupancy');
+  const canceled={...ack,kind:'cancel',canonical:{...a,state:'CANCELLED'}};
+  if(availabilityIntervals(snapshot,[canceled]).length!==0)throw Error('Committed cancellation must release occupancy');
+  if(availabilityIntervals({revision:'10',bookings:[a]},[ack])[0].resourceId!=='r')throw Error('Later snapshot must win');
+  if(availabilityIntervals(snapshot,[{...pending,kind:'cancel'}]).length!==1)throw Error('Unknown cancellation must remain occupied');
+  return ['pending/unknown moves preserve both authoritative and provisional occupancy','committed move/cancel updates occupancy until authoritative snapshot catches up','later snapshot wins and unknown cancellation remains occupied'];
+}
+for(const name of checkAvailabilityProjection()) console.log('PASS '+name);

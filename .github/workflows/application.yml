@@ -52,8 +52,18 @@ jobs:
       - id: browser
         if: ${{ !cancelled() && steps.db.outcome == 'success' && steps.build.outcome == 'success' }}
         run: pnpm exec playwright install --with-deps chromium
-      - if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
-        run: pnpm test:e2e
+      - id: e2e
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: pnpm test:e2e --grep-invert 'virtualized vs full'
+      - name: Representative real-API rendering comparison (explicit diagnostic build)
+        if: ${{ !cancelled() && steps.e2e.outcome == 'success' }}
+        env:
+          PERF_SEED: '1'
+          VITE_PERF_COMPARE: '1'
+        run: |
+          node scripts/seed-performance.mjs
+          pnpm build:web
+          pnpm test:e2e --grep 'virtualized vs full'
       - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm audit --audit-level moderate
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

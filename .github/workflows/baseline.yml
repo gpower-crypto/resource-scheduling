@@ -35,14 +35,7 @@ jobs:
         with:
           node-version-file: .node-version
       - run: npm install --global pnpm@10.24.0
-      - name: Resolve candidate lockfile if missing
-        run: |
-          if [ ! -f pnpm-lock.yaml ]; then
-            pnpm install --lockfile-only
-            echo LOCKFILE_BASE64_BEGIN
-            base64 -w 120 pnpm-lock.yaml
-            echo LOCKFILE_BASE64_END
-          fi
+      - run: test -f pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test:contracts

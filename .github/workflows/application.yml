@@ -35,14 +35,7 @@ jobs:
         with:
           node-version-file: .node-version
       - run: npm install --global pnpm@10.24.0
-      - name: Resolve candidate lockfile if missing
-        run: |
-          if [ ! -f pnpm-lock.yaml ]; then
-            pnpm install --lockfile-only
-            echo LOCKFILE_BASE64_BEGIN
-            base64 -w 120 pnpm-lock.yaml
-            echo LOCKFILE_BASE64_END
-          fi
+      - run: test -f pnpm-lock.yaml
       - id: install
         run: pnpm install --frozen-lockfile
       - run: pnpm lint && pnpm typecheck && pnpm typecheck:web
@@ -67,10 +60,14 @@ jobs:
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: |
           docker build -t scheduling-candidate:ci .
-          PGPASSWORD=disposable_ci_only pg_dump -h 127.0.0.1 -p 55432 -U scheduling -d scheduling_test -Fc -f /tmp/scheduling.dump
-          PGPASSWORD=disposable_ci_only createdb -h 127.0.0.1 -p 55432 -U scheduling scheduling_restore
-          PGPASSWORD=disposable_ci_only pg_restore -h 127.0.0.1 -p 55432 -U scheduling -d scheduling_restore --exit-on-error /tmp/scheduling.dump
-          PGPASSWORD=disposable_ci_only psql -h 127.0.0.1 -p 55432 -U scheduling -d scheduling_restore -Atc 'SELECT count(*) FROM workspace'
+          db='${{ job.services.postgres.id }}'
+          docker exec -e PGPASSWORD=disposable_ci_only "$db" pg_dump -U scheduling -d scheduling_test -Fc -f /tmp/scheduling.dump
+          docker exec -e PGPASSWORD=disposable_ci_only "$db" createdb -U scheduling scheduling_restore
+          docker exec -e PGPASSWORD=disposable_ci_only "$db" pg_restore -U scheduling -d scheduling_restore --exit-on-error /tmp/scheduling.dump
+          original=$(docker exec -e PGPASSWORD=disposable_ci_only "$db" psql -U scheduling -d scheduling_test -Atc 'SELECT count(*) FROM booking')
+          restored=$(docker exec -e PGPASSWORD=disposable_ci_only "$db" psql -U scheduling -d scheduling_restore -Atc 'SELECT count(*) FROM booking')
+          test "$original" = "$restored"
+          echo "Restored $restored booking rows using PostgreSQL 16 tools"
       - name: Representative real-API rendering comparison (explicit diagnostic build)
         if: ${{ !cancelled() && steps.e2e.outcome == 'success' }}
         env:

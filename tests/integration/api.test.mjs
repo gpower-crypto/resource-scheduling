@@ -13,7 +13,7 @@ test('real session, tenant isolation, concurrency, receipts, version and sync gu
  const [r1,r2]=await Promise.all([req(a,'POST',W+'/bookings',x,kx),req(b,'POST',W+'/bookings',y,ky)]);assert.deepEqual([r1.statusCode,r2.statusCode].sort(),[201,409],[r1.body,r2.body].join('\n'));
  const winner=r1.statusCode===201?{actor:a,key:kx,body:x,res:r1}:{actor:b,key:ky,body:y,res:r2};
  const replay=await req(winner.actor,'POST',W+'/bookings',winner.body,winner.key);assert.deepEqual(replay.json(),winner.res.json());
- assert.equal((await req(winner.actor,'POST',W+'/bookings',{...winner.body,title:'changed'},winner.key)).statusCode,409);assert.equal((await req(winner.actor,'GET',W+'/operations/'+winner.key)).json().state,'COMMITTED');assert.equal((await req(winner.actor===a?b:a,'GET',W+'/operations/'+winner.key)).statusCode,404);
+ assert.equal((await req(winner.actor,'POST',W+'/bookings',{...winner.body,title:'changed'},winner.key)).statusCode,409);const receipt=await req(winner.actor,'GET',W+'/operations/'+winner.key);assert.equal(receipt.statusCode,200,receipt.body);assert.equal(receipt.json().state,'COMMITTED',receipt.body);assert.equal((await req(winner.actor===a?b:a,'GET',W+'/operations/'+winner.key)).statusCode,404);
  const path=W+'/bookings/'+winner.body.id;
  const upd=await req(a,'PATCH',path,{...fields,title:'Updated'},randomUUID(),'1');assert.equal(upd.statusCode,200,upd.body);
  const stale=await req(b,'PATCH',path,{...fields,title:'Stale'},randomUUID(),'1');assert.equal(stale.statusCode,412,stale.body);assert.equal(stale.json().details.current.title,'Updated');

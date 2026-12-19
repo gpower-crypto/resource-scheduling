@@ -36,18 +36,26 @@ jobs:
           node-version-file: .node-version
       - run: npm install --global pnpm@10.24.0
       - run: test -f pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
+      - id: install
+        run: pnpm install --frozen-lockfile
       - run: pnpm typecheck && pnpm typecheck:web
-      - run: pnpm build && pnpm build:web
+      - id: build
+        run: pnpm build && pnpm build:web
       - run: pnpm test:contracts
       - run: node apps/web/src/schedule/core/interaction.check.mjs && node apps/worker/src/provider/google.check.mjs
-      - run: pnpm db:migrate && pnpm db:migrate && pnpm db:seed
+      - id: db
+        run: pnpm db:migrate && pnpm db:migrate && pnpm db:seed
       - run: pnpm test:migrations
       - run: node --test tests/integration/api.test.mjs
-      - run: node --test tests/integration/worker.test.mjs
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
-      - run: pnpm audit --audit-level moderate
+      - if: ${{ !cancelled() && steps.db.outcome == 'success' }}
+        run: node --test tests/integration/worker.test.mjs
+      - id: browser
+        if: ${{ !cancelled() && steps.db.outcome == 'success' && steps.build.outcome == 'success' }}
+        run: pnpm exec playwright install --with-deps chromium
+      - if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: pnpm test:e2e
+      - if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm audit --audit-level moderate
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

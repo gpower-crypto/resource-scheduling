@@ -18,3 +18,12 @@ test('two clients receive authoritative conflict and retain draft',async({browse
  const a=await browser.newPage(),b=await browser.newPage();try{await Promise.all([login(a),login(b,'seed-scheduler@example.invalid')]);for(const [p,title] of [[a,'Client A'],[b,'Client B']] as const){await p.getByRole('button',{name:'+ New booking',exact:true}).click();const d=p.getByRole('dialog');await d.getByLabel('Title').fill(title);await d.getByLabel('Resource').selectOption({label:'Camera kit'});await d.getByLabel('Start date and time').fill('2026-12-21T16:00');await d.getByLabel('End date and time').fill('2026-12-21T17:00');}await a.getByRole('dialog').getByRole('button',{name:'Save booking'}).click();await expect(a.getByRole('heading',{name:'Client A'})).toBeVisible();await b.getByRole('dialog').getByRole('button',{name:'Save booking'}).click();await expect(b.getByRole('heading',{name:'Booking could not be saved'})).toBeVisible();await expect(b.getByRole('dialog').getByLabel('Title')).toHaveValue('Client B');}finally{await a.close();await b.close();}
 });
 test('axe scan authenticated scheduling screen',async({page})=>{await login(page);const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(results.violations.map(x=>({id:x.id,nodes:x.nodes.map(n=>n.target)}))).toEqual([]);});
+
+test('real timeline pointer move and resize persisted through API',async({page})=>{
+ await login(page);const bar=page.locator('[data-drag=move]').filter({hasText:'Product photography'});await expect(bar).toBeVisible();
+ const box=await bar.boundingBox();if(!box)throw Error('booking bar absent');
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2+96,box.y+box.height/2,{steps:10});await page.mouse.up();
+ await expect(page.getByRole('heading',{name:'Product photography'})).toBeVisible();await expect(page.getByText('Confirmed · version 2')).toBeVisible();
+ const resize=page.locator('[data-drag=resizeEnd][data-id="30000000-0000-4000-8000-000000000001"]');const h=await resize.boundingBox();if(!h)throw Error('resize absent');
+ await page.mouse.move(h.x+h.width/2,h.y+h.height/2);await page.mouse.down();await page.mouse.move(h.x+h.width/2+24,h.y+h.height/2,{steps:6});await page.mouse.up();await expect(page.getByText('Confirmed · version 3')).toBeVisible();
+});

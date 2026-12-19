@@ -33,7 +33,7 @@ async function publish(pool,m,result){return tx(pool,async db=>{
  await db.query("UPDATE calendar_mapping SET state=$3,sync_token=$4,last_success_at=now(),next_attempt_at=now()+interval '60 seconds',lease_until=NULL,failure_count=0,blocking_reason=$5 WHERE workspace_id=$1 AND id=$2",[m.workspace_id,m.id,unsupported?'UNSUPPORTED':'READY',result.nextSyncToken,unsupported?.unsupported_reason??null]);
  await db.query("UPDATE sync_attempt SET status='PUBLISHED',finished_at=now() WHERE workspace_id=$1 AND mapping_id=$2 AND run_id=$3",[m.workspace_id,m.id,m.runId]);await db.query('DELETE FROM sync_stage WHERE workspace_id=$1 AND mapping_id=$2 AND run_id=$3',[m.workspace_id,m.id,m.runId]);await db.query('UPDATE workspace SET revision=revision+1 WHERE id=$1',[m.workspace_id]);return true;
  });}
-function retrySeconds(m,e){const parsed=Number(e.retryAfter);const header=e.retryAfter&&!Number.isFinite(parsed)?Math.max(0,(Date.parse(e.retryAfter)-Date.now())/1000):parsed;return Math.max(5,Math.min(300,Math.max(Number.isFinite(header)?header:0,5*2**Math.min(6,m.failure_count)+(Math.random()*5))));}
+function retrySeconds(m,e){const parsed=Number(e.retryAfter);const header=e.retryAfter&&!Number.isFinite(parsed)?Math.max(0,(Date.parse(e.retryAfter)-Date.now())/1000):parsed;return Math.max(5,Number.isFinite(header)?header:0,Math.min(300,5*2**Math.min(6,m.failure_count)+(Math.random()*5)));}
 async function failAttempt(pool,m,e){return tx(pool,async db=>{
  if(!await guarded(db,m,true))return false;
  const purge=['TOKEN_INVALID','AUTH_REQUIRED'].includes(e.kind);const state=e.kind==='TOKEN_INVALID'?'RESYNC_REQUIRED':e.kind==='AUTH_REQUIRED'?'AUTH_REQUIRED':e.kind==='RETRYABLE'?(m.state==='UNSUPPORTED'?'UNSUPPORTED':m.state==='FAILED'?'FAILED':'RETRYING'):'FAILED';

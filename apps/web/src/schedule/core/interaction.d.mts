@@ -1,7 +1,7 @@
 export type Revision = string;
 export interface Interval { startMs:number;endMs:number }
 export interface Window extends Interval { resourceIds:string[] }
-export interface Booking {id:string;resourceId:string;startAt:string;endAt:string;version:string;state:'ACTIVE'|'CANCELLED';[key:string]:unknown}
+export interface Booking {id:string;resourceId:string;title:string;entryZone:string;startAt:string;endAt:string;version:string;state:'ACTIVE'|'CANCELLED';createdBy:string;updatedBy:string;updatedAt:string}
 export interface Snapshot {revision:Revision;bookings:Booking[]}
 export interface Operation {key:string;bookingId:string;kind:'create'|'edit'|'cancel';expectedVersion?:string;proposal:Booking;status:'pending'|'unknown'|'acknowledged';receiptRevision?:Revision;canonical?:Booking}
 export type OperationEvent={kind:'unknown'|'rejected'}|{kind:'committed';revision:Revision;booking:Booking};

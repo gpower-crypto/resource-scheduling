@@ -36,6 +36,7 @@ export async function nextRevision(db,w){return String((await db.query('UPDATE w
 export async function audit(db,w,actor,entity,op,kind,revision,before,after){await db.query("INSERT INTO audit(workspace_id,id,actor_type,actor_id,entity_id,operation_id,kind,revision,before_state,after_state) VALUES($1,$2,'USER',$3,$4,$5,$6,$7,$8,$9)",[w,randomUUID(),actor,entity,op,kind,revision,before??null,after??null]);}
 export async function snapshot(db,w,workspace,q){
  const range=parse(scheduleRange,{from:q.from,to:q.to,resourceIds:q.resourceIds?String(q.resourceIds).split(','):[]});const rows=await resources(db,w,range.resourceIds);
+ if(range.resourceIds.length&&rows.length!==range.resourceIds.length)fail(404,'NOT_FOUND','Resource not found.');
  if(rows.length>200)fail(422,'RANGE_TOO_LARGE','Select fewer resources.');
  const ids=rows.map(r=>r.id),p=[w,ids,range.from,range.to];
  const bookings=(await db.query("SELECT * FROM booking WHERE workspace_id=$1 AND resource_id=ANY($2::uuid[]) AND state='ACTIVE' AND end_at>$3 AND start_at<$4 LIMIT 10001",p)).rows;

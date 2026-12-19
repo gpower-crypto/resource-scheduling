@@ -18,6 +18,8 @@ Open http://localhost:4173. Sign in as seed-admin@example.invalid, seed-schedule
 ```sh
 pnpm typecheck && pnpm typecheck:web
 pnpm test:contracts
+pnpm test:component
+pnpm lint
 node apps/web/src/schedule/core/interaction.check.mjs
 node apps/worker/src/provider/google.check.mjs
 # Use a fresh disposable DB for integration/E2E tests.

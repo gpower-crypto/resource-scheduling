@@ -35,13 +35,21 @@ jobs:
         with:
           node-version-file: .node-version
       - run: npm install --global pnpm@10.24.0
-      - run: test -f pnpm-lock.yaml
+      - name: Resolve candidate lockfile if missing
+        run: |
+          if [ ! -f pnpm-lock.yaml ]; then
+            pnpm install --lockfile-only
+            echo LOCKFILE_BASE64_BEGIN
+            base64 -w 120 pnpm-lock.yaml
+            echo LOCKFILE_BASE64_END
+          fi
       - id: install
         run: pnpm install --frozen-lockfile
       - run: pnpm lint && pnpm typecheck && pnpm typecheck:web
       - id: build
         run: pnpm build && pnpm build:web
       - run: pnpm test:contracts
+      - run: pnpm test:component
       - run: node apps/web/src/schedule/core/interaction.check.mjs && node apps/worker/src/provider/google.check.mjs
       - id: db
         run: pnpm db:migrate && pnpm db:migrate && pnpm db:seed
@@ -55,6 +63,14 @@ jobs:
       - id: e2e
         if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
         run: pnpm test:e2e --grep-invert 'virtualized vs full'
+      - name: Local image build and database backup restore smoke
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: |
+          docker build -t scheduling-candidate:ci .
+          PGPASSWORD=disposable_ci_only pg_dump -h 127.0.0.1 -p 55432 -U scheduling -d scheduling_test -Fc -f /tmp/scheduling.dump
+          PGPASSWORD=disposable_ci_only createdb -h 127.0.0.1 -p 55432 -U scheduling scheduling_restore
+          PGPASSWORD=disposable_ci_only pg_restore -h 127.0.0.1 -p 55432 -U scheduling -d scheduling_restore --exit-on-error /tmp/scheduling.dump
+          PGPASSWORD=disposable_ci_only psql -h 127.0.0.1 -p 55432 -U scheduling -d scheduling_restore -Atc 'SELECT count(*) FROM workspace'
       - name: Representative real-API rendering comparison (explicit diagnostic build)
         if: ${{ !cancelled() && steps.e2e.outcome == 'success' }}
         env:

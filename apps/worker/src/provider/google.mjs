@@ -42,9 +42,9 @@ export function normalizeGoogleEvent(item,calendarZone,dateBoundary){
   kind='ALL_DAY';
   if(!/^\d{4}-\d\d-\d\d$/.test(item.start.date)||!/^\d{4}-\d\d-\d\d$/.test(item.end.date))return unsupported('INVALID_ALL_DAY');
   try{startAt=dateBoundary(item.start.date,calendarZone);endAt=dateBoundary(item.end.date,calendarZone);}catch{return unsupported('INVALID_ALL_DAY');}
-  startAt=parseTimed(startAt);endAt=parseTimed(endAt);
+  startAt=parseTimed(startAt);endAt=parseTimed(endAt);if(startAt&&endAt){startAt=roundExternalBoundary(startAt,'start');endAt=roundExternalBoundary(endAt,'end');}
  }else if(item.start?.dateTime&&item.end?.dateTime&&!item.start?.date&&!item.end?.date){
-  kind='TIMED';startAt=parseTimed(item.start.dateTime);endAt=parseTimed(item.end.dateTime);
+  kind='TIMED';startAt=parseTimed(item.start.dateTime);endAt=parseTimed(item.end.dateTime);if(startAt&&endAt){startAt=roundExternalBoundary(item.start.dateTime,'start');endAt=roundExternalBoundary(item.end.dateTime,'end');}
  }else return unsupported('INVALID_INTERVAL');
  if(!startAt||!endAt||Date.parse(endAt)<=Date.parse(startAt))return unsupported('INVALID_INTERVAL');
  if(item.transparency!==undefined&&!['opaque','transparent'].includes(item.transparency))return unsupported('UNKNOWN_TRANSPARENCY');

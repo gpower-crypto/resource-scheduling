@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'.',testMatch:'*.spec.ts',workers:1,fullyParallel:false,timeout:30000,use:{baseURL:'http://127.0.0.1:4173',browserName:'chromium',viewport:{width:1440,height:900},trace:'retain-on-failure',screenshot:'only-on-failure'},webServer:{command:'pnpm start',cwd:new URL('../../',import.meta.url).pathname,url:'http://127.0.0.1:4173/health/ready',timeout:30000,reuseExistingServer:false},reporter:[['list'],['json',{outputFile:'test-results/e2e.json'}]]});

@@ -1,0 +1,64 @@
+name: Integrated scheduling candidate
+on:
+  push:
+    branches: [work/v1-application-candidate]
+permissions:
+  contents: read
+concurrency:
+  group: scheduling-candidate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: scheduling_test
+          POSTGRES_USER: scheduling
+          POSTGRES_PASSWORD: disposable_ci_only
+        ports: [55432:5432]
+        options: >-
+          --health-cmd "pg_isready -U scheduling -d scheduling_test"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://scheduling:disposable_ci_only@127.0.0.1:55432/scheduling_test
+      AUTH_SECRET: disposable-test-only-secret-32-characters-minimum
+      APP_ORIGIN: http://127.0.0.1:4173
+      SEED_PASSWORD: disposable-test-password
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .node-version
+      - run: npm install --global pnpm@10.24.0
+      - name: Resolve candidate lockfile if missing
+        run: |
+          if [ ! -f pnpm-lock.yaml ]; then
+            pnpm install --lockfile-only
+            echo LOCKFILE_BASE64_BEGIN
+            base64 -w 120 pnpm-lock.yaml
+            echo LOCKFILE_BASE64_END
+          fi
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck && pnpm typecheck:web
+      - run: pnpm build && pnpm build:web
+      - run: pnpm test:contracts
+      - run: node apps/web/src/schedule/core/interaction.check.mjs && node apps/worker/src/provider/google.check.mjs
+      - run: pnpm db:migrate && pnpm db:migrate && pnpm db:seed
+      - run: pnpm test:migrations
+      - run: node --test tests/integration/api.test.mjs
+      - run: node --test tests/integration/worker.test.mjs
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - run: pnpm audit --audit-level moderate
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: scheduling-browser-evidence
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 3

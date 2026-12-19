@@ -96,3 +96,15 @@ export function externalWriteAllowed(state,lastSuccessAt,nowMs){
  const age=nowMs-Date.parse(lastSuccessAt);
  return Number.isFinite(age)&&age>=0&&age<=300000;
 }
+
+// For the API's whole-second interval representation, round external occupancy outward.
+// Call only after strict provider validation, using original RFC3339 value.
+export function roundExternalBoundary(value,edge){
+  const ms=Date.parse(value);
+  if(!Number.isFinite(ms)||!['start','end'].includes(edge))return null;
+  const floor=Math.floor(ms/1000)*1000;
+  const fractional=/\.(\d+)(?:Z|[+-]\d\d:\d\d)$/.exec(value)?.[1];
+  const hasFraction=Boolean(fractional&&/[1-9]/.test(fractional));
+  const rounded=edge==='end'&&hasFraction?floor+1000:floor;
+  return new Date(rounded).toISOString().replace('.000Z','Z');
+}

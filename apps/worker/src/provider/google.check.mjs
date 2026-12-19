@@ -23,3 +23,16 @@ async function runProviderChecks(){
 const passed=await runProviderChecks();
 for(const name of passed) console.log('PASS '+name);
 console.log(passed.length+' provider boundary checks passed');
+
+import {roundExternalBoundary} from './google.mjs';
+function testRounding(){
+  const cases=[
+   ['2026-12-21T01:00:00.999999Z','start','2026-12-21T01:00:00Z'],
+   ['2026-12-21T01:00:00.000001Z','end','2026-12-21T01:00:01Z'],
+   ['2026-12-21T09:00:00+08:00','end','2026-12-21T01:00:00Z'],
+   ['2026-12-21T09:00:00.000+08:00','end','2026-12-21T01:00:00Z']
+  ];
+  for(const [v,e,w] of cases)if(roundExternalBoundary(v,e)!==w)throw Error('External boundary rounding failed');
+  return cases.length;
+}
+console.log('PASS '+testRounding()+' conservative external occupancy precision cases');

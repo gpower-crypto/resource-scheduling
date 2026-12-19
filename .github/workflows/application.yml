@@ -38,7 +38,7 @@ jobs:
       - run: test -f pnpm-lock.yaml
       - id: install
         run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck && pnpm typecheck:web
+      - run: pnpm lint && pnpm typecheck && pnpm typecheck:web
       - id: build
         run: pnpm build && pnpm build:web
       - run: pnpm test:contracts

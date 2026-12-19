@@ -18,7 +18,8 @@
     "typecheck:web": "tsc --noEmit -p apps/web/tsconfig.json",
     "start": "node --env-file-if-exists=.env apps/api/src/server.mjs",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
-    "worker": "node --env-file-if-exists=.env apps/worker/src/worker.mjs"
+    "worker": "node --env-file-if-exists=.env apps/worker/src/worker.mjs",
+    "lint": "node scripts/check-source.mjs"
   },
   "dependencies": {
     "@js-temporal/polyfill": "0.5.1",

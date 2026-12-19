@@ -1,10 +1,30 @@
 # Resource Scheduling
-A focused resource-booking workspace for professional operators. **Design v1 owner-approved; implementation in progress, not deployed.**
-- [Product, UX and visual proposals](docs/product.md)
-- [Architecture and decisions](docs/architecture.md)
-- [API and provider contracts](docs/contracts/v1.md) · [versioned examples](docs/contracts/fixtures.v1.json)
-- [Work orders, acceptance and V9 evidence](docs/acceptance.md)
-- [Delivery and recovery runbook](docs/runbook.md)
-- [Agent execution authority](AGENTS.md)
+Resource-booking workspace for professional operators. **Owner-approved v1; unmerged integrated candidate, not externally deployed.**
+- [Product and design](docs/product.md) · [Architecture](docs/architecture.md) · [API contracts](docs/contracts/v1.md)
+- [Acceptance gates](docs/acceptance.md) · [Delivery and recovery](docs/runbook.md) · [Agent authority](AGENTS.md)
 
-Owner approved the design as one package on 2026-12-19. Independent review remains pending. The initial workflow is create, move, resize and resolve an exclusive-resource booking with concurrent edits and calendar availability. No external credentials, services or expenditure authorized. The local run commands will be implemented and verified after approval.
+## Run locally (synthetic data only)
+Requirements: Node 24.24.0, pnpm 10.24.0, PostgreSQL 16, Docker Compose for the database if desired. Copy .env.example to .env, choose your own URL-safe local POSTGRES_PASSWORD, matching DATABASE_URL, AUTH_SECRET (at least 32 characters), and SEED_PASSWORD (at least 12 characters). Use loopback APP_ORIGIN=http://localhost:4173. Leave calendar credentials unset.
+```sh
+pnpm install --frozen-lockfile
+docker compose up -d postgres
+pnpm db:migrate
+pnpm db:seed
+pnpm build
+pnpm build:web
+pnpm start
+```
+Open http://localhost:4173. Sign in as seed-admin@example.invalid, seed-scheduler@example.invalid or seed-viewer@example.invalid with your seed password. Other tenant: seed-other@example.invalid. Select 2026-12-21 for the synthetic schedule. Start pnpm worker separately if testing a locally provisioned mapping (no external account authorized).
+```sh
+pnpm typecheck && pnpm typecheck:web
+pnpm test:contracts
+node apps/web/src/schedule/core/interaction.check.mjs
+node apps/worker/src/provider/google.check.mjs
+# Use a fresh disposable DB for integration/E2E tests.
+pnpm test:migrations
+node --env-file-if-exists=.env --test tests/integration/api.test.mjs
+node --env-file-if-exists=.env --test tests/integration/worker.test.mjs
+pnpm exec playwright install chromium
+pnpm test:e2e --grep-invert 'virtualized vs full'
+```
+The workflow uses actual PostgreSQL and Chromium on standard GitHub-hosted runners. For exact CI status and outstanding gates see PR #11. External account configuration, live Google synchronization and cloud deployment remain deferred. Do not treat this candidate as an independently reviewed release.

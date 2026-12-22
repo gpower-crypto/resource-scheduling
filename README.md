@@ -1,5 +1,7 @@
 # Resource Scheduling
 
+[Browse the application source](https://github.com/gpower-crypto/resource-scheduling/tree/work/v1-application-candidate) · [Run locally](#run-locally)
+
 **Plan shared rooms and equipment without double-booking them.**
 
 Resource Scheduling is a browser-based workspace for studio coordinators and operations teams. Reserve exclusive resources on a timeline, move or resize bookings, inspect changes, and resolve conflicts when another operator has booked the same time. A separate calendar worker imports external busy periods without writing to the external calendar.
@@ -22,11 +24,16 @@ React · TypeScript · TanStack Query & Virtual · Fastify · PostgreSQL · Bett
 | --- | --- |
 | ![Booking inspector](docs/screenshots/02-inspector.jpg) | ![Second operator's rejected booking draft](docs/screenshots/04-conflict.jpg) |
 
-[**Product walkthrough**](docs/walkthrough.md) · [**Engineering architecture**](docs/engineering.md) · [**Interview preparation**](docs/interview-preparation.md)
+[**Product walkthrough**](docs/walkthrough.md) · [**Engineering architecture**](docs/engineering.md)
 
 ## Run locally
 
-Docker Engine/Desktop with Compose v2 is enough. Clone this repository and check out the release branch if the release has not yet been merged into the default branch.
+Docker Engine/Desktop with Compose v2 is enough.
+
+```sh
+git clone --branch work/v1-application-candidate https://github.com/gpower-crypto/resource-scheduling.git
+cd resource-scheduling
+```
 
 1. Copy `.env.example` to `.env`. Set a URL-safe local-only `POSTGRES_PASSWORD`, a unique `AUTH_SECRET` (32+ characters), and a `SEED_PASSWORD` (12+ characters). Keep `APP_ORIGIN=http://localhost:4173`. Leave Google credential fields blank.
 2. Start the services and seed the synthetic workspace. Make `SEED_PASSWORD` available in your shell as well (same value as in .env) if Compose does not pass it from the project environment.
@@ -108,6 +115,6 @@ pnpm test:component
 | `db/migrations/` | Database constraints, tenant keys, state and sync tables |
 | `tests/` | Real database/API/worker, RTL and browser verification |
 
-## Release scope
+## Application scope
 
-The project is locally runnable and internally verified; independent acceptance and authorized merge are pending. External OAuth/account validation, real cloud deployment, recurring/capacity-pool scheduling and bidirectional synchronization are outside this release. [Future GCP/Vercel/Supabase configuration](docs/deployment.md) is documented, not provisioned. Automated axe scans do not constitute blanket WCAG certification. See [public release review](docs/public-release-review.md) for privacy and publication conditions.
+The application supports exclusive resources and single bookings, with read-only calendar synchronization. Recurring bookings, capacity pools and bidirectional calendar writes are outside the current scope. Local verification uses synthetic data and an HTTP calendar fixture, not a connected Google account. [Deployment configuration](docs/deployment.md) documents the hosting architecture. Automated accessibility checks are not blanket WCAG certification.
